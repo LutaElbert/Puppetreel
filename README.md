@@ -6,6 +6,10 @@ You describe a story. Your AI builds it as a short 3D film, with characters, voi
 
 ![The Puppetreel studio in Edit: 3D puppets with umbrellas on a rainy street, with a timeline of shots, voices, feelings and sounds below](docs/images/studio.png)
 
+Home shows every film, and what each one needs next:
+
+![The Home page: three film cards with a face from each film, how many steps are done, and the next step](docs/images/home.png)
+
 > **Status: early.** The studio runs on your own computer: you can watch three sample films and change them by hand. Your AI can't run it yet, and there is no app to install.
 
 ## Contents
@@ -51,7 +55,8 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 
 | Part | State |
 |---|---|
-| Studio on your own computer: Start, Project, Watch and Edit | Works, with the real sample films and their voices |
+| Studio on your own computer: Home, Project, Watch and Edit | Works, with the real sample films and their voices |
+| Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
 | Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, and sounds |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |

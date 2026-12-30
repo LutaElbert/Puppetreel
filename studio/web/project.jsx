@@ -1,17 +1,42 @@
-import { useEffect, useState } from 'preact/hooks'; import { api, listen } from './api.js'; import { pictures } from './stage-view.js'; import { useLook, Pick, Notes, seconds, link } from './parts.jsx';
+// One project: its films, and what they all share.
+import { useEffect, useState } from 'preact/hooks';
+import { api } from './api.js';
+import { Shell, Films, recent, useProjects } from './library.jsx';
+import { Pick, Notes } from './parts.jsx';
+
 const VOICES = { af_heart: 'Heart', am_michael: 'Michael', bm_george: 'George' };
 const Tree = ({ files }) => <ul class="tree">{files.map((f) => <li key={f.name}>{f.files ? <details><summary>{f.name}</summary>{f.files.length ? <Tree files={f.files} /> : <p class="soft">Empty</p>}</details> : f.name}</li>)}</ul>;
-const lessons = (md) => (md ?? '').split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim())).map(([n, step, what, proof, from, sure]) => ({ n, step, what, proof, from, sure }));
-export function Project({ name }) { const [all, setAll] = useState(), [error, setError] = useState(), [tab, setTab] = useState('people'), [files, setFiles] = useState(null), [pics, setPics] = useState({}), [more, setMore] = useState(false), look = useLook(), P = all?.find((p) => p.name === name);
-  const load = () => api.projects().then((d) => { setAll(d.projects); setError(null); }, (e) => setError(e.message)); useEffect(() => { load(); return listen(load, load, () => setError('The studio has stopped. Start it again with "npm start".')); }, [name]); useEffect(() => { document.title = (P?.title ?? 'Project') + ' - Puppetreel'; }, [P?.title]);
-  const key = JSON.stringify(P?.films.map((f) => f.film)); useEffect(() => { const stops = (P?.films ?? []).filter((f) => f.film).map((f) => pictures(f.film, [[f.name, f.film.length * .6]], 118, 210, (k, src) => setPics((x) => ({ ...x, [k]: src })))); return () => stops.forEach((s) => s()); }, [key]);
-  const showFiles = (on) => { if (!on) return setFiles(null); api.files(name).then(setFiles, (e) => setError(e.message)); }, L = lessons(P?.lessons);
-  return <div class="page"><header class="bar"><a href="#/">All projects</a>{look.select}</header><main id="main" tabindex="-1">{error && <p role="alert" class="warn">{error}</p>}{all && !P && <h1>There is no project called {name}</h1>}{!all && !error && <h1>Opening the project…</h1>}{P && <>
-    <div class="head"><h1>{P.title}</h1><label class="check"><input type="checkbox" checked={!!files} onChange={(e) => showFiles(e.target.checked)} />Show files</label></div>
-    {files && <section class="card"><h2>Files</h2><p class="soft path">{P.folder}</p><p>Everything but the films, pictures and voices is plain text.</p><Tree files={files} /></section>}
-    <section class="card"><h2>Films</h2>{!P.films.length && <p>No films in this project yet.</p>}<ul class="films">{P.films.map((f) => <li key={f.name}><div class="pic">{pics[f.name] && <img src={pics[f.name]} alt="" width="118" height="210" />}</div><div><h3>{f.title}</h3>{f.trouble ? <p class="warn">Can't be used right now: {f.trouble.why[0]}</p> : null}{f.seconds && <p class="soft">{seconds(f.seconds)}, {f.lines} spoken lines.</p>}{f.film && <p>{f.watched ? 'You watched this version to the end.' : <><strong>Not watched yet.</strong> Nobody has watched this version to the end here.</>}</p>}<div class="row"><a class="btn" href={link(P.name, f.name)} aria-label={`Open in the studio: ${f.title}`}>Open in the studio</a></div></div></li>)}</ul></section>
-    <section class="card"><h2>Shared by every film</h2><p class="soft">Your AI reads these before it starts, so the next film matches the last.</p><Pick label="What to show" value={tab} set={setTab} options={[['people', 'People'], ['voices', 'Voices'], ['look', 'Look'], ['lessons', 'Lessons ' + L.length]]} />
-      {tab === 'people' && (P.people ? <Notes text={P.people} level={3} /> : <p>No people are described yet.</p>)}{tab === 'look' && (P.look ? <Notes text={P.look} level={3} /> : <p>The look isn't described yet.</p>)}
-      {tab === 'voices' && <><ul class="rows">{Object.entries(P.cast).map(([who, v]) => <li key={who}><strong class="cap">{who}</strong><span class="soft">{VOICES[v.voice] ?? v.voice}, {Math.round(v.speed * 100)}% speed{v.phone ? ', heard on the phone' : ''}</span></li>)}</ul><p class="soft">Free voices from Kokoro, made on your computer. Paid voices aren't built yet.</p></>}
-      {tab === 'lessons' && (L.length ? <><p class="soft">Early lessons. Your AI treats them as advice, not rules, until more films agree.</p><ul class="rows">{(more ? L : L.slice(0, 3)).map((l) => <li key={l.n}><strong>{l.what}</strong><span class="soft">For the {l.step} step. From {l.from}. How sure: {l.sure.toLowerCase()}.</span></li>)}</ul>{L.length > 3 && <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Show fewer' : 'Show all ' + L.length}</button>}</> : <p>No lessons yet.</p>)}
-      <p class="soft">Changing these here isn't built yet. They're plain files in <code>_shared</code>.</p></section></>}</main></div>; }
+const readLessons = (md) => (md ?? '').split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim())).map(([n, step, what, proof, from, sure]) => ({ n, step, what, proof, from, sure }));
+
+function Voices({ cast }) {
+  return <><ul class="rows">{Object.entries(cast).map(([who, v]) => <li key={who}><strong class="cap">{who}</strong><span class="soft">{VOICES[v.voice] ?? v.voice}, {Math.round(v.speed * 100)}% speed{v.phone ? ', heard on the phone' : ''}</span></li>)}</ul>
+    <p class="soft">Free voices from Kokoro, made on your computer. Paid voices aren't built yet.</p></>;
+}
+
+function Lessons({ lessons }) {
+  const [more, setMore] = useState(false);
+  if (!lessons.length) return <p>No lessons yet.</p>;
+  return <><p class="soft">Early lessons. Your AI treats them as advice, not rules, until more films agree.</p>
+    <ul class="rows">{(more ? lessons : lessons.slice(0, 3)).map((l) => <li key={l.n}><strong>{l.what}</strong><span class="soft">For the {l.step} step. From {l.from}. How sure: {l.sure.toLowerCase()}.</span></li>)}</ul>
+    {lessons.length > 3 && <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Show fewer' : 'Show all ' + lessons.length}</button>}</>;
+}
+
+export function Project({ name }) {
+  const { projects, error, setError } = useProjects(), [tab, setTab] = useState('films'), [files, setFiles] = useState(null), P = projects?.find((p) => p.name === name);
+  useEffect(() => { document.title = (P?.title ?? 'Project') + ' - Puppetreel'; }, [P?.title]);
+  useEffect(() => { if (tab === 'files') api.files(name).then(setFiles, (e) => setError(e.message)); }, [tab]);
+  if (!P) return <Shell projects={projects} at={name} error={error}>{projects ? <h1>There is no project called {name}</h1> : !error && <h1>Opening the project…</h1>}</Shell>;
+  const lessons = readLessons(P.lessons), shared = ['people', 'voices', 'look', 'lessons'].includes(tab);
+  return <Shell projects={projects} at={name} error={error}>
+    <h1>{P.title}</h1>
+    <Pick label="What to show" value={tab} set={setTab} options={[['films', 'Films ' + P.films.length], ['people', 'People'], ['voices', 'Voices'], ['look', 'Look'], ['lessons', 'Lessons ' + lessons.length], ['files', 'Files']]} />
+    {tab === 'films' && (P.films.length ? <Films films={recent([P])} /> : <section class="card"><h2>No films in this project yet</h2><p>Your own AI can make one by working in this folder. Its instructions are in <code>AGENTS.md</code>.</p><p class="soft path">{P.folder}</p></section>)}
+    {shared && <section class="card"><p class="soft">Every film in this project shares this. Your AI reads it before it starts, so the next film matches the last.</p>
+      {tab === 'people' && (P.people ? <Notes text={P.people} level={2} /> : <p>No people are described yet.</p>)}
+      {tab === 'voices' && <Voices cast={P.cast} />}
+      {tab === 'look' && (P.look ? <Notes text={P.look} level={2} /> : <p>The look isn't described yet.</p>)}
+      {tab === 'lessons' && <Lessons lessons={lessons} />}
+      <p class="soft">Changing these here isn't built yet. They're plain files in <code>_shared</code>.</p></section>}
+    {tab === 'files' && <section class="card"><p class="soft path">{P.folder}</p><p>Everything but the films, pictures and voices is plain text.</p>{files && <Tree files={files} />}</section>}
+  </Shell>;
+}

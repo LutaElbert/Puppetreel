@@ -11,7 +11,8 @@
 | Hand edits | `studio/hand.mjs` | The list of things a person can change. The page and the server share it |
 | Sound | `studio/mix.mjs` | Every effect, the weather and the music, made in code. The studio and the video share it |
 | Server | `studio/server.mjs` | Shows the page, reads films, takes changes. Only for this computer |
-| Screens | `studio/web/` | Start, Project, Watch and Edit |
+| Next steps | `studio/progress.mjs` | Works out from the files what a film still needs |
+| Screens | `studio/web/` | Home, Project, Watch and Edit |
 | Film tool | `projects/confession-stories/_tools/` | Records voices, checks a film, makes pictures and the video |
 
 ## A film's files

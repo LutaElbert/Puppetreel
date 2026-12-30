@@ -20,8 +20,8 @@ export function keeper(film, saved) {
   const K = { film, list, held, close, flat: () => flat(film),
     // What the film is, whoever made it. Two films with the same print look and sound the same.
     print: () => JSON.stringify([...flat(film)].filter(([k]) => !k.endsWith('|by')).sort((a, b) => (a[0] < b[0] ? -1 : 1))),
-    // The person starts a change, then edits K.film directly. The same key within 2.5 s is one change, like one drag.
-    edit(who, label, why = '', { key, free, about, now = Date.now() } = {}) { if (open && key && open.e.key === key && now - open.e.at < 2500) { open.e.at = now; return null; } close(); const e = add({ who, label, why, key, free, at: now, S: JSON.stringify(film) }); open = { e, base: flat(film) }; if (about) held.add(about); return e; },
+    // The person starts a change, then edits K.film directly. The same key within 2.5 s is one change. So is one drag, however long it takes.
+    edit(who, label, why = '', { key, drag, free, about, now = Date.now() } = {}) { if (open && key && open.e.key === key && (now - open.e.at < 2500 || (drag && open.e.drag === drag))) { open.e.at = now; return null; } close(); const e = add({ who, label, why, key, drag, free, at: now, S: JSON.stringify(film) }); open = { e, base: flat(film) }; if (about) held.add(about); return e; },
     // The AI's change happens in one go. Things the person touched are put back, unless "may" allows them.
     ai(who, label, why, fn, { asked, may = [] } = {}) { sync(); const S = JSON.stringify(film), a = flat(film); fn(film); const kept = new Set(), had = new Set([...a.keys()].map(item)), all = diff(a, flat(film)), no = all.filter(([k]) => { const i = item(k), bad = held.has(i) && had.has(i) && may !== true && !may.includes(i); if (bad) kept.add(i); return bad; });
       write(film, no.map(([k, v]) => [k, v])); const ch = diff(a, flat(film)); if (open) for (const [k, , v] of ch) v === undefined ? open.base.delete(k) : open.base.set(k, v); return Object.assign(add({ who, label, why, asked, S, ch }), { kept: [...kept] }); },
@@ -35,7 +35,7 @@ export function keeper(film, saved) {
     // Rewind the whole film to just before a change. This can be undone too.
     back(e) { close(); const was = e.S ? null : before(e), u = K.edit('You', 'went back to before: ' + e.label, '', { free: true }), want = e.S ? flat(JSON.parse(e.S)) : was; write(film, diff(flat(film), want).map(([k, , v]) => [k, v])); close(); return u; },
     // Everything to keep for next time, except the film itself. A change still being made is included as it is now, and stays open.
-    dump() { sync(); return { n, held: [...held], given: [...given], list: list.map(({ S, key, ...e }) => ({ ...e, ...(e.of && { of: e.of.id }), ch: open?.e.id === e.id ? diff(open.base, flat(film)) : e.ch })) }; },
+    dump() { sync(); return { n, held: [...held], given: [...given], list: list.map(({ S, key, drag, ...e }) => ({ ...e, ...(e.of && { of: e.of.id }), ch: open?.e.id === e.id ? diff(open.base, flat(film)) : e.ch })) }; },
     // Theirs from before this session, so undo never takes that away.
     protect(i) { given.add(i); held.add(i); }, yours(i) { sync(); return held.has(i); }, allow(i) { close(); given.delete(i); held.delete(i); } };
   return K;

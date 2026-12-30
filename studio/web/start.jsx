@@ -1,7 +1,21 @@
-import { useEffect, useState } from 'preact/hooks'; import { api } from './api.js'; import { useLook, plural, link } from './parts.jsx';
-export function Start() { const [data, setData] = useState(), [error, setError] = useState(), [pick, setPick] = useState(), look = useLook(); useEffect(() => { document.title = 'Puppetreel'; api.projects().then((d) => { setData(d.projects); setPick(d.projects[0]?.name); }, (e) => setError(e.message)); }, []);
-  return <div class="page"><header class="bar"><span class="brand">Puppetreel</span>{look.select}</header><main id="main" tabindex="-1"><h1>You direct. Your AI animates.</h1><p class="lead">A 3D animation studio on your own computer. Watch your films, and change anything by hand.</p>
-    <section class="card"><h2 id="which">Which project?</h2>{error && <p role="alert" class="warn">{error}</p>}{!data && !error && <p>Looking for your projects…</p>}{data && !data.length && <p>There are no projects in this folder yet.</p>}
-      <div class="choices" role="radiogroup" aria-labelledby="which">{data?.map((p) => <label class="choice" key={p.name}><input type="radio" name="project" checked={p.name === pick} onChange={() => setPick(p.name)} /><span><strong>{p.title}</strong><span class="soft">{plural(p.films.length, 'film')}</span></span></label>)}</div>{pick && <a class="btn main" href={link(pick)}>Open project</a>}</section>
-    <section class="card"><h2>Not built yet</h2><ul><li>Planning or making a film by asking your AI in here</li><li>Starting a new project or a new film from this page</li><li>Opening another folder from this page. Use <code>npm start -- the/folder</code> instead</li></ul><p class="soft">Until then, your own AI can make a film by working in the project folder. Its instructions are in <code>AGENTS.md</code>.</p></section>
-    <p class="soft">Your films stay in a folder on this computer. Only this computer can open this page.</p></main></div>; }
+// Home: the films you used last, from every project.
+import { useEffect, useState } from 'preact/hooks';
+import { Shell, Films, recent, useProjects } from './library.jsx';
+import { plural, link } from './parts.jsx';
+
+export function Start() {
+  const { projects, error } = useProjects(), [find, setFind] = useState('');
+  useEffect(() => { document.title = 'Puppetreel'; }, []);
+  const all = projects ? recent(projects) : [], want = find.trim().toLowerCase();
+  const films = all.filter((f) => [f.title, f.project.title, ...(f.film?.lines ?? []).map((l) => l.text)].some((s) => s.toLowerCase().includes(want)));
+  return <Shell projects={projects} error={error}>
+    <div class="head"><h1>Your films</h1>{all.length > 0 && <input type="search" id="find" aria-label="Find a film" placeholder="Find a title or a spoken line" value={find} onInput={(e) => setFind(e.target.value)} />}</div>
+    {!projects && !error && <p>Looking for your projects…</p>}
+    {projects && !all.length && <section class="card"><h2>No films yet</h2><p>A film you make shows up here. To see the sample films, start the studio with <code>npm start</code> and no folder name.</p></section>}
+    {films.length > 0 && <Films films={films} showProject />}
+    {all.length > 0 && !films.length && <div class="card"><p>No film matches "{find}".</p><button type="button" onClick={() => { setFind(''); document.getElementById('find').focus(); }}>Show all films</button></div>}
+    {projects?.length > 0 && !want && <section class="group"><h2>Projects</h2><p class="soft">Films in a project share the same people, voices, look and lessons.</p>
+      <ul class="project-grid">{projects.map((p) => <li key={p.name}><a class="card" href={link(p.name)}><strong>{p.title}</strong><span class="soft">{plural(p.films.length, 'film')}</span></a></li>)}</ul></section>}
+    <details class="card"><summary>Making a new film</summary><p><strong>Starting one from this page isn't built yet.</strong> For now, your own AI can make a film by working in a project folder. Its instructions are in <code>AGENTS.md</code>.</p><p>To open another folder, start the studio with <code>npm start -- the/folder</code>.</p></details>
+  </Shell>;
+}

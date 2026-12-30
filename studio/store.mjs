@@ -62,7 +62,7 @@ export function openFilm(dir, { step = () => {} } = {}) {
   if (lstat(own)) turn(load); else load();
   return { get film() { return K?.film; }, get version() { return version; }, look,
     edit(op) { return act(() => { const trial = structuredClone(K.film), label = change(trial, op), bad = faults(trial, cast); if (bad.length) throw new Refused(bad[0]); if (!diff(flat(K.film), flat(trial)).length) return { saved: !unsaved };
-      K.edit('You', label, '', { key: op.row.startsWith('actors|') ? op.row : `${op.row}|${op.field}`, about: op.row }); change(K.film, op); return done(); }); },
+      K.edit('You', label, '', { key: op.row.startsWith('actors|') ? op.row : `${op.row}|${op.field}`, drag: typeof op.drag === 'string' ? op.drag.slice(0, 40) : undefined, about: op.row }); change(K.film, op); return done(); }); },
     undo() { return act(() => { K.close(); const e = K.mine(); if (!e) throw new Refused('You haven\'t changed anything yet.'); return this.undoOne(e.id); }); },
     undoOne(id) { return act(() => { const e = find(id); if (!e || e.undone || (e.free && !e.of)) throw new Refused('That change can\'t be undone.'); const { done: ok, left, u } = careful(() => K.undo(e)); if (!ok) return { saved: !unsaved, done: false, left }; const w = e.of && !e.of.of ? e.of : e; if (w.who !== 'You') u.label = (e.of ? 'put back: ' : 'undid: ') + (w.who === 'Outside' ? '' : w.who + ' ') + w.label; return { ...done(), done: true, left }; }); },
     back(id) { return act(() => { const e = find(id); if (!e) throw new Refused('That change isn\'t in the history.'); careful(() => K.back(e)); return done(); }); },

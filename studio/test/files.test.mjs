@@ -1,9 +1,9 @@
 // Ticket 6: a film as plain files, where every line, feeling and shot keeps its ID.
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { copy, edit, golden, json, read, write, FILMS } from './helpers.mjs'; import { readFilm, forStage, forMix, writeTexts } from '../files.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { copy, edit, golden, json, read, write, FILMS } from './helpers.mjs'; import { readFilm, forStage, writeTexts } from '../files.mjs';
 const bare = (rows) => rows.map(({ id, ...r }) => r);
 for (const f of FILMS) test(`${f}: the new files hold the same film as before`, (t) => {
   const got = readFilm(copy(t).dir(f)), was = golden(f); assert.deepEqual(got.broken, []);
-  const F = forStage(got); assert.deepEqual({ ...F, acts: bare(F.acts), shots: bare(F.shots) }, { ...was.film, acts: [...was.film.acts].sort((a, b) => a.at - b.at) }); assert.deepEqual(forMix(got), was.mix);
+  const F = forStage(got); assert.deepEqual({ ...F, acts: bare(F.acts), shots: bare(F.shots) }, { ...was.film, acts: [...was.film.acts].sort((a, b) => a.at - b.at) });
 });
 for (const f of FILMS) test(`${f}: every line, feeling and shot has its own ID`, (t) => { const { film } = readFilm(copy(t).dir(f)); const ids = [...film.lines, ...film.acts, ...film.shots].map((r) => r.id); assert.ok(ids.every(Boolean)); assert.equal(new Set(ids).size, ids.length); });
 for (const f of FILMS) test(`${f}: reading and writing back changes nothing`, (t) => { const got = readFilm(copy(t).dir(f)); assert.deepEqual(writeTexts(got.texts, got.film), got.texts); });

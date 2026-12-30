@@ -39,3 +39,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: The studio in Chrome, used like a person would
         run: npm run test:browser
+  export:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: command -v ffmpeg || brew install ffmpeg
+      - name: Real videos, made from the studio
+        run: npm run test:export

@@ -10,7 +10,7 @@ Home shows every film, and what each one needs next:
 
 ![The Home page: three film cards with a face from each film, how many steps are done, and the next step](docs/images/home.png)
 
-> **Status: early.** The studio runs on your own computer: you can watch three sample films and change them by hand. Your AI can't run it yet, and there is no app to install.
+> **Status: early.** The studio runs on your own computer: you can watch three sample films, change them by hand, and export them as videos. Your AI can't run it yet, and there is no app to install.
 
 ## Contents
 - [Why](#why)
@@ -62,12 +62,13 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
 | Transitions, sound effects, weather and music | Works. All made in code, so there is nothing to license |
 | Sample films, *The Voicemail*, *The Empty Chair* and *I'm Fine* | Their project files are here; the finished videos are not |
+| Video export from the studio | Works. A tall MP4, 1080 by 1920. Needs ffmpeg |
 | Your AI running the studio | Not built yet |
-| New films, voices and video export from the studio | Not built yet |
+| New films and voices from the studio | Not built yet |
 | Using your own sounds, pictures or video | Not built yet |
 
 ## Try it
-You need [Node.js](https://nodejs.org) 22 or newer, and Chrome. This has only been tested on a Mac.
+You need [Node.js](https://nodejs.org) 22 or newer, and Chrome. To export a video you also need [ffmpeg](https://ffmpeg.org), which is free: `brew install ffmpeg` on a Mac. This has only been tested on a Mac.
 
 ```bash
 npm ci
@@ -85,10 +86,12 @@ The studio opens at `http://localhost:4311`, or the next free number. After `npm
 ```bash
 npm test
 npm run test:browser
+npm run test:export
 ```
 
 - `npm test` checks the files, saving, undo and safety. It also kills the program 500 times in the middle of a save. About 20 seconds on an M-series Mac.
 - `npm run test:browser` uses the studio in Chrome like a person would. If Chrome is somewhere else, set `CHROME` to its path.
+- `npm run test:export` makes real, short videos. It needs ffmpeg; set `FFMPEG` if it is somewhere unusual.
 
 To check a sample film's files:
 
@@ -96,7 +99,7 @@ To check a sample film's files:
 node projects/confession-stories/_tools/film.mjs check projects/confession-stories/films/the-voicemail
 ```
 
-Making voices and videos needs ffmpeg, and a Python with `kokoro`, `soundfile` and `numpy`. Put your own paths in `projects/confession-stories/_tools/local.mine.json`, such as `{ "python": "/path/to/python" }`. This hasn't been tried on another computer yet.
+Making videos needs only Chrome and ffmpeg. Recording new voices also needs a Python with `kokoro`, `soundfile` and `numpy`. Put your own paths in `projects/confession-stories/_tools/local.mine.json`, such as `{ "python": "/path/to/python" }`. This hasn't been tried on another computer yet.
 
 ## Where things are
 
@@ -113,7 +116,7 @@ Start with [how it works](docs/how-it-works.md). To let an AI work on a film tod
 ## What's next
 1. Use your own sounds.
 2. Let your own AI run the studio, through MCP.
-3. New films, voices and video export from inside the studio.
+3. New films and voices from inside the studio.
 
 ## Questions
 

@@ -11,7 +11,7 @@ export function useProjects() {
   useEffect(() => {
     const load = () => api.projects().then((d) => { setProjects(d.projects); setError(null); }, (e) => setError(e.message));
     load();
-    return listen(load, load, () => setError(STOPPED));
+    return listen(load, load, () => setError(STOPPED), (e) => { if (e.job?.state !== 'making') load(); });
   }, []);
   return { projects, error, setError };
 }

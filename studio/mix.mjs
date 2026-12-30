@@ -69,10 +69,10 @@ function level(rows, key, from, n, r, slow) { const out = new Float32Array(n); l
 // The parts of a film that change how it sounds, and nothing else. Moving the camera doesn't make the sound again.
 export const heard = (F) => ({ length: F.length, place: F.place, set: { rain: F.set.rain ? 1 : 0 }, weather: F.weather, sounds: F.sounds, lines: F.lines.map((l) => ({ at: l.at, d: l.d, mute: l.mute })), shots: F.shots.map((x) => ({ at: x.at, enter: x.enter })), acts: F.acts.filter((x) => x.hands === 'slam' || x.hands === 'phone').map((x) => ({ at: x.at, hands: x.hands })) });
 
-// Everything but the voices, in stereo. "only" leaves out what the older sound tool adds itself.
-export function bed(F, r, { only } = {}) {
+// Everything but the voices, in stereo.
+export function bed(F, r) {
   const n = floor(F.length * r), L = new Float32Array(n), Rr = new Float32Array(n), add = (a, at, g = 1, pan = 0) => { const k = floor(at * r), l = g * cos((pan + 1) * PI / 4) * Math.SQRT2, q = g * sin((pan + 1) * PI / 4) * Math.SQRT2; for (let i = max(0, -k); i < a.length && i + k < n; i++) { L[i + k] += a[i] * l; Rr[i + k] += a[i] * q; } };
-  if (!only) {
+  {
     // Music and weather step back while someone talks: down in under a tenth of a second, back in about a third.
     const duck = new Float32Array(n); { const talk = new Uint8Array(n); for (const l of F.lines) if (!l.mute) talk.fill(1, floor(l.at * r), min(n, floor((l.at + l.d) * r))); let v = 0; const up = 1 - exp(-1 / (.07 * r)), dn = 1 - exp(-1 / (.35 * r)); for (let i = 0; i < n; i++) { v += (talk[i] - v) * (talk[i] ? up : dn); duck[i] = v; } }
     const wet = (seed, hz) => { const a = filter(filter(noise(r, F.length, seed), r, 'high', 320), r, 'low', hz); return a; }, town = F.place === 'town', rain = town ? level(F.weather ?? [], 'rain', 1, n, r, .16) : new Float32Array(n).fill(1); if (F.set.rain) { const a = wet(41, town ? 4600 : 3000), b = wet(43, town ? 4600 : 3000), g = town ? .062 : .05; for (let i = 0; i < n; i++) { const v = g * rain[i] * (1 - .3 * duck[i]); L[i] += a[i] * v; Rr[i] += b[i] * v; } }

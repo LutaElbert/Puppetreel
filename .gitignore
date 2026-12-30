@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.env*
+
+# Paths on this computer only
+local.mine.json
+
+# Made by the tools
+film.mp4
+look.jpg
+sound.wav
+
+# The studio's own save folder, in every project
+.studio/

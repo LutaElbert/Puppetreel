@@ -1,0 +1,5 @@
+{
+  "mara": { "voice": "af_heart", "speed": 0.84 },
+  "leo": { "voice": "am_michael", "speed": 0.88 },
+  "dad": { "voice": "bm_george", "speed": 0.8, "phone": true }
+}

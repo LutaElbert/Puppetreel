@@ -1,0 +1,10 @@
+{
+  "length": 40,
+  "place": "town",
+  "words": "one",
+  "rain": true,
+  "light": {"lamp": 1, "key": 0.42},
+  "actors": {"mara": {"on": 1, "x": 3.3, "z": 0.9}, "leo": {"on": 1, "x": -3, "z": 0.7}},
+  "weather": [{"at": 0, "rain": 1, "sun": 0, "water": 0}],
+  "shots": []
+}

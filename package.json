@@ -1,0 +1,26 @@
+{
+  "name": "puppetreel",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "The 3D animation studio your AI can run.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node studio/start.mjs",
+    "test": "node --test studio/test/*.test.mjs",
+    "test:browser": "node --test studio/test/browser/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/gabarito": "^6.0.0",
+    "esbuild": "^0.25.12",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

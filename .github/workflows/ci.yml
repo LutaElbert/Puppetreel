@@ -1,0 +1,41 @@
+name: Checks
+
+on:
+  pull_request:
+    paths-ignore: ["**/*.md"]
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+# Only on GitHub's computers. Never connect your own computer to a public repo: a stranger's pull request could run code on it.
+jobs:
+  quick:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - name: Files, saving, crashes, sounds and safety
+        run: npm test
+      - name: Sample films have no mistakes
+        run: for f in projects/*/films/*/; do node "${f%/films/*}/_tools/film.mjs" check "$f"; done
+  browser:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - name: The studio in Chrome, used like a person would
+        run: npm run test:browser

@@ -1,0 +1,11 @@
+Puppetreel
+Copyright 2026 LutaElbert
+
+The licence covers the code, stories, characters and sample films here. It gives
+no right to use the Puppetreel name for your own product.
+
+Made by others:
+- Voices made with Kokoro-82M (hexgrad). Apache 2.0. Only the recordings are here, not the model.
+
+Installed by npm, not included here: three.js, Preact and esbuild (MIT), puppeteer-core
+(Apache 2.0), and the Inter and Gabarito fonts (SIL Open Font License 1.1).

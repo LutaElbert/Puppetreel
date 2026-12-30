@@ -1,0 +1,126 @@
+# Puppetreel
+
+**The 3D animation studio your AI can run.**
+
+You describe a story. Your AI builds it as a short 3D film, with characters, voices, cameras and sound. You watch it work, and change anything by hand or by asking.
+
+![The Puppetreel studio in Edit: 3D puppets with umbrellas on a rainy street, with a timeline of shots, voices, feelings and sounds below](docs/images/studio.png)
+
+> **Status: early.** The studio runs on your own computer: you can watch three sample films and change them by hand. Your AI can't run it yet, and there is no app to install.
+
+## Contents
+- [Why](#why)
+- [How it will work](#how-it-will-work)
+- [Use cases](#use-cases)
+- [What works today](#what-works-today)
+- [Try it](#try-it)
+- [Where things are](#where-things-are)
+- [Questions](#questions)
+- [Help and feedback](#help-and-feedback)
+
+## Why
+People have stories in their heads and no way to film them. An AI can already make a video by writing code, but it hands back a finished file. You can't see it work, and you can't reach in and fix it.
+
+## How it will work
+1. **Tell it your story.** Your own AI writes the plan, and you approve it before filming starts.
+2. **Watch it build.** Every change shows on the stage, with a short reason.
+3. **Change anything.** Drag it, type it, or ask: "make her look sadder here". Your AI can't undo your changes unless you allow it.
+4. **Export the video.** The film and its project stay on your computer.
+
+Version 1 is planned for Claude Code. Other AIs come later.
+
+## Use cases
+Puppetreel is for short 3D videos with characters, especially ones you make often. No real users have confirmed these yet.
+
+| Use case | Who it's for | Example | What it still needs | Status |
+|---|---|---|---|---|
+| **Story videos** | People who post stories on Facebook, TikTok or Reels | A 30 to 60 second story about a missed call from Dad | More characters | **First.** Three samples made |
+| **App and product films** | App makers and small teams | A character has a problem, then the real app solves it | App screens inside the 3D scene | **Second.** Planned |
+| **A series with the same cast** | Creators who post every week | New episodes with characters people recognise | Easy character restyling | Two episodes made |
+| **Explainers** | Teachers, creators and companies | "How does a loan work?" acted out by two characters | Charts, labels and simple props | Idea |
+| **Lessons for children** | Teachers and parents | A maths problem told as a short story | Child-friendly characters, and a teacher to check the facts | Idea |
+| **Small business ads** | Shop owners | A store owner and a customer, in Filipino | Local places, and voices tested in Filipino | Idea |
+| **Training and safety** | Teams and community groups | How to handle an angry customer or spot a scam | Workplace scenes | Idea |
+| **Personal videos** | Families and friends | A birthday message or a family story | Easy character restyling | Idea |
+| **Planning a real shoot** | Filmmakers and students | Try camera angles and timing before filming | More camera control | Idea |
+| **Music videos** | Musicians | Characters acting to an original song | Matching shots to the beat | Idea |
+
+**It isn't for** realistic people, editing videos you've already filmed, long films, or copying real people or other people's stories.
+
+## What works today
+
+| Part | State |
+|---|---|
+| Studio on your own computer: Start, Project, Watch and Edit | Works, with the real sample films and their voices |
+| Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, and sounds |
+| Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
+| 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
+| Transitions, sound effects, weather and music | Works. All made in code, so there is nothing to license |
+| Sample films, *The Voicemail*, *The Empty Chair* and *I'm Fine* | Their project files are here; the finished videos are not |
+| Your AI running the studio | Not built yet |
+| New films, voices and video export from the studio | Not built yet |
+| Using your own sounds, pictures or video | Not built yet |
+
+## Try it
+You need [Node.js](https://nodejs.org) 22 or newer, and Chrome. This has only been tested on a Mac.
+
+```bash
+npm ci
+npm start
+```
+
+The studio opens at `http://localhost:4311`, or the next free number. After `npm ci` it needs no internet. Only your computer can open it.
+
+- **Your changes go straight into the files** in `projects/`. To try things safely, copy that folder and open the copy: `npm start -- path/to/the/copy`.
+- **If you change a line's words**, the line goes silent, because its voice was recorded with the old words. Put the old words back and the voice returns.
+- **You can edit the files yourself** while the studio is open. It notices, and you can undo it there.
+
+### Run the checks
+
+```bash
+npm test
+npm run test:browser
+```
+
+- `npm test` checks the files, saving, undo and safety. It also kills the program 500 times in the middle of a save. About 20 seconds on an M-series Mac.
+- `npm run test:browser` uses the studio in Chrome like a person would. If Chrome is somewhere else, set `CHROME` to its path.
+
+To check a sample film's files:
+
+```bash
+node projects/confession-stories/_tools/film.mjs check projects/confession-stories/films/the-voicemail
+```
+
+Making voices and videos needs ffmpeg, and a Python with `kokoro`, `soundfile` and `numpy`. Put your own paths in `projects/confession-stories/_tools/local.mine.json`, such as `{ "python": "/path/to/python" }`. This hasn't been tried on another computer yet.
+
+## Where things are
+
+| Folder | What's inside |
+|---|---|
+| [`stage/`](stage) | The 3D set, puppets, town and transitions |
+| [`studio/`](studio) | The studio that `npm start` opens, and its tests |
+| [`projects/confession-stories/`](projects/confession-stories) | A sample series, made of plain files an AI can read |
+| [`projects/in-this-town/`](projects/in-this-town) | A second series, in a town with weather |
+| [`docs/`](docs) | How it works, and the design rules |
+
+Start with [how it works](docs/how-it-works.md). To let an AI work on a film today, open a series folder with it: `AGENTS.md` tells it what to do.
+
+## What's next
+1. Use your own sounds.
+2. Let your own AI run the studio, through MCP.
+3. New films, voices and video export from inside the studio.
+
+## Questions
+
+**Is it free?** The plan is free on your own computer, using your own AI plan. Some extras may be paid later.
+
+**Do I need ElevenLabs or Blender?** No. The sample films use free voices, and the characters are built in.
+
+**Does my story stay private?** Your project stays on your computer. The AI you choose will receive the story and pictures it needs to work.
+
+**Is it open source?** Yes, under [Apache 2.0](LICENSE). You can use, change and sell it, but not use the Puppetreel name for your own product. Work by others is listed in [NOTICE](NOTICE).
+
+## Help and feedback
+Found a problem or have an idea? [Open a ticket](https://github.com/LutaElbert/Puppetreel/issues/new) and say what you did, what you expected and what happened.
+
+Want to help? Read [CONTRIBUTING](CONTRIBUTING.md). Found a security problem? Follow [SECURITY](SECURITY.md) instead of opening a ticket.

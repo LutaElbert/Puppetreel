@@ -1,0 +1,4 @@
+// Changes a film again and again until something kills it. It says "b" before each save and "e" once the save is promised.
+import fs from 'node:fs'; import { openFilm } from '../store.mjs'; const [, , dir, from, at] = process.argv;
+export const op = (n) => [{ row: 'lines|l3', field: 'text', value: 'Take ' + n }, { row: 'acts|a5', field: 'at', value: (500 + n % 100) / 100 }, { row: 'shots|s2', field: 'height', value: (100 + n % 200) / 100 }, { row: 'actors|leo', field: 'x', value: n % 90 / 100 }][n % 4];
+if (dir) { let count = 0; const F = openFilm(dir, { step: () => { if (at && ++count === +at) process.kill(process.pid, 'SIGKILL'); } }); count = 0; for (let n = +from; ; n++) { fs.writeSync(1, `b${n}\n`); if (!F.edit(op(n)).saved) throw Error('not saved'); fs.writeSync(1, `e${n}\n`); if (at) process.exit(); } }

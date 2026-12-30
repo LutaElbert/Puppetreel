@@ -1,0 +1,8 @@
+{
+  "length": 36,
+  "rain": true,
+  "phone": ["Dad", "Voicemail  0:14"],
+  "light": { "lamp": 1, "key": 0.42 },
+  "actors": { "mara": { "on": 1, "x": -0.74, "z": 0.15 }, "leo": { "on": 1, "x": 0.74, "z": 0.15 } },
+  "shots": []
+}

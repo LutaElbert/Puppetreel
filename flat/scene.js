@@ -53,3 +53,5 @@ export function drawClip(g, C, t, W, H) {
   if (C.words !== false) { const c = caption({ lines: C.lines ?? [] }, real); if (c) { const size = W < H ? W * .076 : H * .074, y = H * (W < H ? .8 : .91); g.font = `700 ${size}px Gabarito, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; const rows = ['']; for (const w of c.text.split(' ')) { const n = (rows.at(-1) + ' ' + w).trim(); if (g.measureText(n).width > W * .84 && rows.at(-1)) rows.push(w); else rows[rows.length - 1] = n; } if (cut) note(g, H / 1080, rows, W / 2, y, size * .92, -.7); else rows.forEach((r, i) => { const Y = y + (i - (rows.length - 1)) * size * 1.15; g.lineWidth = size * .24; g.strokeStyle = INK; g.strokeText(r, W / 2, Y); g.fillStyle = '#FFFFFF'; g.fillText(r, W / 2, Y); }); } }
   return { view: v, people: S, things };
 }
+// The sound maker is shared with the 3D films and asks for their parts too. A flat clip has no weather and no music.
+export const forSound = (C) => ({ ...C, place: C.place, set: { rain: 0 }, sounds: C.sounds ?? [], shots: [], acts: [] });

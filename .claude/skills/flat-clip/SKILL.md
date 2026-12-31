@@ -28,7 +28,7 @@ Write what each person thinks, one thought after the other, in plain words: "Las
 Show the person the thoughts and the lines, and ask if the story is right. **Wait for the answer.** If they already said to go on without asking, go on.
 
 ## 3. Build it
-1. `node _tools/clip.mjs new <name>`, then write `clip.json`. Every acting row gets its thought in `"thought"`.
+1. `node _tools/clip.mjs new <name>`, or `new <name> small-disaster` when somebody is trusted with a thing and drops it: that starts from `_templates/stories/small-disaster.json`, with all its acting. Then write `clip.json`. Every acting row gets its thought in `"thought"`.
 2. `node _tools/clip.mjs voices clips/<name>` if anybody speaks. It prints when each line really ends: move the poses to fit the words.
 3. `node _tools/clip.mjs check clips/<name>`. Fix everything under "fail". Think about each "look at".
 

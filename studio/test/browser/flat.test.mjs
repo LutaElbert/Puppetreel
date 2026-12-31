@@ -1,5 +1,5 @@
 // Flat clips, for real: Chrome draws them and ffmpeg joins them. Needs ffmpeg.
-import { after, test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { write } from '../helpers.mjs';
+import { after, test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { write } from '../helpers.mjs'; import { open, nap } from './open.mjs';
 import { FEELS, HANDS, PEOPLE } from '../../../flat/poses.js'; import { KINDS } from '../../../flat/things.js'; import { EFFECTS } from '../../../flat/scene.js';
 const MINE = process.env.TMPDIR = fs.mkdtempSync(os.tmpdir() + '/puppetreel-flat-'); after(() => fs.rmSync(MINE, { recursive: true, force: true, maxRetries: 5 }));
 
@@ -15,4 +15,10 @@ test('a flat clip becomes a real video, in both shapes and both styles, with eve
     const at = (s) => execFileSync('ffmpeg', ['-v', 'error', '-ss', String(s), '-i', d + '/film.mp4', '-frames:v', '1', '-vf', 'scale=32:32', '-f', 'rawvideo', '-pix_fmt', 'gray', '-']), a = at(1.5), b = at(4.5), mean = a.reduce((x, y) => x + y, 0) / a.length; assert.equal(a.length, 1024); assert.ok(mean > 25, `the picture is ${mean} bright`); assert.ok(a.reduce((x, y, i) => x + Math.abs(y - b[i]), 0) / a.length > 5);
   }
   assert.deepEqual([fs.readdirSync(d).filter((f) => f.startsWith('.film')), fs.readdirSync(MINE).filter((f) => f.startsWith('puppetreel-video-'))], [[], []], 'nothing is left behind');
+});
+
+test('the studio makes the video of a clip', { timeout: 600000 }, async (t) => {
+  const P = await open(t, null, { also: 'flat-clips' }), d = P.c.projects + '/flat-clips/clips/short'; fs.mkdirSync(d); write(d + '/clip.json', JSON.stringify({ title: 'Short', length: 3, shape: 'wide', style: 'ink', place: 'room', people: { bo: { x: 960 } }, lines: [], acting: [{ at: 0, who: 'bo', feel: 'happy' }, { at: 1.5, who: 'bo', feel: 'shock', hands: 'up' }], camera: [{ at: 0, on: 'bo', see: 'whole' }], sounds: [{ at: 1, play: 'thud' }] }));
+  await P.go('#/flat-clips/clip/short'); await P.see('0.0 / 3.0'); await P.press('Export'); await P.see('1920 by 1080'); await P.press('Make the video'); const from = Date.now(); while (!await P.page.evaluate(() => document.querySelector('video.made')?.readyState >= 1)) { assert.ok(Date.now() - from < 300000, 'not made: ' + (await P.text()).slice(0, 500)); await nap(250); }
+  assert.deepEqual(await P.page.$eval('video.made', (v) => [v.videoWidth, v.videoHeight, Math.round(v.duration)]), [1920, 1080, 3]); await P.press('Close'); await P.see('Finished'); P.fine();
 });

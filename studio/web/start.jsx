@@ -8,7 +8,7 @@ export function Start() {
   const { projects, error } = useProjects(), [find, setFind] = useState(''), [making, setMaking] = useState(false);
   useEffect(() => { document.title = 'Puppetreel'; }, []);
   const all = projects ? recent(projects) : [], want = find.trim().toLowerCase();
-  const films = all.filter((f) => [f.title, f.project.title, ...(f.film?.lines ?? []).map((l) => l.text)].some((s) => s.toLowerCase().includes(want)));
+  const films = all.filter((f) => [f.title, f.project.title, ...((f.film ?? f.clip)?.lines ?? []).map((l) => l.text)].some((s) => s.toLowerCase().includes(want)));
   return <Shell projects={projects} error={error}>
     <div class="head"><h1>Your films</h1>{all.length > 0 && <input type="search" id="find" aria-label="Find a film" placeholder="Find a title or a spoken line" value={find} onInput={(e) => setFind(e.target.value)} />}{projects?.length > 0 && <button type="button" class="main" onClick={() => setMaking(true)}>New film</button>}</div>
     {making && <NewFilm projects={projects} close={() => setMaking(false)} />}

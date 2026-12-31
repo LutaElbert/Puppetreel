@@ -57,9 +57,9 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 |---|---|
 | Studio on your own computer: Home, Project, Watch and Edit | Works, with the real sample films and their voices |
 | Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
-| New films from the studio | Works. Write who says what, on a blank page or with a story shape that guides you, and get a first version with timing and camera |
+| New films from the studio | Works. Write who says what, on a blank page or with a template that guides you, and get a first version with timing and camera. Every series has one: One secret, One strange rule, The small disaster (ink) and The other side (cut paper) |
 | Your AI making a whole film | Works in Claude Code, with a skill for each sample series. Open this folder and ask for one, like "make an In This Town film about pretending to be busy". It shows you the story first |
-| Flat 2D clips | Works in Claude Code, not in the studio yet. Short cartoons in ink or cut paper, with characters drawn in code: ask for "a flat clip about someone who can't open a jar", or "a paper story about a grandfather who always buys too much bread" |
+| Flat 2D clips | Works. The studio starts them from a template, plays them and makes the video. Changing one by hand and recording its voices from the studio isn't built yet, so ask Claude Code or edit `clip.json`. Short cartoons in ink or cut paper, with characters drawn in code: ask for "a flat clip about someone who can't open a jar", or "a paper story about a grandfather who always buys too much bread" |
 | Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, sounds and length. Lines, feelings and shots can be added and removed |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
@@ -120,7 +120,7 @@ Making videos needs only Chrome and ffmpeg. Recording new voices also needs a Py
 
 Start with [how it works](docs/how-it-works.md). To let an AI make a film today, open this folder in Claude Code and ask for one. With another AI, open a series folder: `AGENTS.md` tells it what to do.
 
-To add your own story shape, put a small file next to [this one](projects/in-this-town/_templates/stories/one-strange-rule.json). The New film window and the skills both read it.
+To add your own story shape, put a small file next to [this one](projects/in-this-town/_templates/stories/one-strange-rule.json). The New film window and the skills both read it. A flat clip's template also holds the acting, camera and sounds: [here is one](projects/flat-clips/_templates/stories/small-disaster.json).
 
 ## What's next
 1. Use your own sounds.

@@ -97,3 +97,8 @@ input[type=text] { font: inherit; width: 100%; min-width: 0; min-height: 36px; c
 .script { list-style: none; padding: 0; margin: 0; width: 100%; display: grid; gap: 8px; } .script li { display: grid; grid-template-columns: 142px minmax(0, 1fr) auto; gap: 8px; align-items: center; } .end.row { gap: 8px; }
 @media (max-width: 520px) { .script li { grid-template-columns: minmax(0, 1fr) auto; } .script li input { grid-column: 1 / -1; order: 1; } }
 .script .part { grid-column: 1 / -1; font-size: 14px; color: var(--soft); margin-top: 6px; } .script .part strong { color: var(--ink); }
+.made.wide { aspect-ratio: 16/9; height: auto; }
+
+/* Watching a flat clip */
+.clip-stage { display: grid; place-items: center; } .stage.clip-stage canvas { position: static; width: auto !important; height: auto !important; border-radius: 10px; }
+.told ol { margin: 0; gap: 4px 18px; } .told li { display: flex; align-items: center; gap: 8px; min-height: 32px; } .studio .top .right { margin-left: auto; }

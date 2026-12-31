@@ -20,10 +20,10 @@ export function ExportDialog({ view, silent, url, close, ask, stuck }) {
       <div class="row"><button type="button" disabled={busy} onClick={() => go('export-stop')}>Stop</button></div>
     </> : <>
       {video && <>
-        <video key={video.id} class="made" controls playsinline preload="metadata" onLoadedMetadata={(e) => peek(e.currentTarget)} src={`${url}/film.mp4?${video.id}`} aria-label={`The finished video of ${view.title}`}></video>
+        <video key={video.id} class={'made' + (view.clip && view.clip.shape !== 'tall' ? ' wide' : '')} controls playsinline preload="metadata" onLoadedMetadata={(e) => peek(e.currentTarget)} src={`${url}/film.mp4?${video.id}`} aria-label={`The finished video of ${view.title}`}></video>
         {video.old && <p class="warn">The film changed after this video was made.</p>}
       </>}
-      <p>A tall MP4, 1080 by 1920, for TikTok, Reels and Shorts, with the sounds you hear here.{video ? '' : ' It can take a few minutes.'}</p>
+      <p>{view.clip && view.clip.shape !== 'tall' ? 'A wide MP4, 1920 by 1080, for YouTube' : 'A tall MP4, 1080 by 1920, for TikTok, Reels and Shorts'}, with the sounds you hear here.{video ? '' : (view.clip ? '' : ' It can take a few minutes.')}</p>
       {silent > 0 && <p class="warn">{plural(silent, 'line')} will be silent, because no voice is recorded for the words yet.</p>}
       <div class="row">
         {video && <a class="btn main" href={`${url}/film.mp4`} download={`${view.title}.mp4`}>Download, {size(video.size)}</a>}

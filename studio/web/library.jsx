@@ -7,10 +7,12 @@ import { clipPicture } from './clip-view.js';
 
 const STOPPED = 'The studio has stopped. Start it again with "npm start".';
 
+// The last list is kept, so the sidebar never goes empty while the next page asks for it again.
+let last;
 export function useProjects() {
-  const [projects, setProjects] = useState(), [error, setError] = useState();
+  const [projects, setProjects] = useState(last), [error, setError] = useState();
   useEffect(() => {
-    const load = () => api.projects().then((d) => { setProjects(d.projects); setError(null); }, (e) => setError(e.message));
+    const load = () => api.projects().then((d) => { last = d.projects; setProjects(last); setError(null); }, (e) => setError(e.message));
     load();
     return listen(load, load, () => setError(STOPPED), (e) => { if (e.job?.state !== 'making') load(); });
   }, []);

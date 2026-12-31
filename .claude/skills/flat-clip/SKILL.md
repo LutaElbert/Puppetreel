@@ -1,6 +1,6 @@
 ---
 name: flat-clip
-description: Makes a short flat 2D cartoon clip with Puppetreel, 8 to 20 seconds long, from a one-sentence idea to a finished video with voices and sound. Thick outlines, big faces, one joke or one small turn, played by characters drawn in code, so no picture AI is needed and nothing costs money. Use when someone wants a 2D animation, a flat cartoon, a funny animated clip, a storytime-style moment, or a clip with Bo, Kit, Nan or Tim. Not for the 3D series; use confession-story or in-this-town for those.
+description: Makes a short flat 2D cartoon clip with Puppetreel, 8 to 40 seconds long, from a one-sentence idea to a finished video with voices and sound. Two styles, bold ink outlines for jokes or layered cut paper for quiet stories, played by characters drawn in code, so no picture AI is needed and nothing costs money. Use when someone wants a 2D animation, a flat cartoon, a funny animated clip, a paper cutout or stop motion look, a short touching story, or a clip with Bo, Kit, Nan or Tim. Not for the 3D series; use confession-story or in-this-town for those.
 ---
 
 # Make a flat clip
@@ -12,10 +12,14 @@ A clip works because of its **acting**. The usual failure is a slide show: right
 ## 1. The idea
 One person wants one small thing. Something gets in the way. The end must be **seen**, not only said. If the person gave no idea, offer three, one sentence each. The story must be your own: no known characters, no real people, no copied joke.
 
+Then choose the style. **Ink** suits a joke. **Paper** suits something quiet and warm, with few movements.
+
+A good paper story repeats one small thing on different days, and then shows it from the other person's side. [The Porch Light](../../../projects/flat-clips/clips/the-porch-light/clip.json) does this. Learn from how it's built, and write your own.
+
 Good clips are small. Holding a balloon is enough. Two people are plenty.
 
 ## 2. The thoughts, then stop
-Write what each person thinks, one thought after the other, in plain words: "Last one. Slowly." "I did it!" "Hm. My nose." "Oh no. Not now." Aim for one new thought a second. For the big moment, give each of these its own thought:
+Write what each person thinks, one thought after the other, in plain words: "Last one. Slowly." "I did it!" "Hm. My nose." "Oh no. Not now." Aim for one new thought a second in ink, and one every two seconds in paper. For the big moment, give each of these its own thought:
 
 1. **Before.** They are sure of something. The surer they are, the funnier it gets.
 2. **Notice.** Only the eyes and face change.

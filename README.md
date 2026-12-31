@@ -59,7 +59,7 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 | Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
 | New films from the studio | Works. Write who says what, on a blank page or with a story shape that guides you, and get a first version with timing and camera |
 | Your AI making a whole film | Works in Claude Code, with a skill for each sample series. Open this folder and ask for one, like "make an In This Town film about pretending to be busy". It shows you the story first |
-| Flat 2D clips | Works in Claude Code, not in the studio yet. Short cartoons with characters drawn in code: ask for "a flat clip about someone who can't open a jar" |
+| Flat 2D clips | Works in Claude Code, not in the studio yet. Short cartoons in ink or cut paper, with characters drawn in code: ask for "a flat clip about someone who can't open a jar" |
 | Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, sounds and length. Lines, feelings and shots can be added and removed |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
@@ -112,7 +112,7 @@ Making videos needs only Chrome and ffmpeg. Recording new voices also needs a Py
 | [`studio/`](studio) | The studio that `npm start` opens, and its tests |
 | [`projects/confession-stories/`](projects/confession-stories) | A sample series, made of plain files an AI can read |
 | [`projects/in-this-town/`](projects/in-this-town) | A second series, in a town with weather |
-| [`projects/flat-clips/`](projects/flat-clips) | Short flat 2D clips, with two samples |
+| [`projects/flat-clips/`](projects/flat-clips) | Short flat 2D clips, with three samples |
 | [`flat/`](flat) | The 2D characters, things, places and movement |
 | [`.claude/skills/`](.claude/skills) | A guide for each series and for flat clips, so Claude Code can make a whole film |
 | [`docs/`](docs) | How it works, and the design rules |

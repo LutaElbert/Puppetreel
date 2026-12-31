@@ -57,14 +57,15 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 |---|---|
 | Studio on your own computer: Home, Project, Watch and Edit | Works, with the real sample films and their voices |
 | Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
-| Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, and sounds |
+| New films from the studio | Works. Write who says what, and get a first version with timing and camera |
+| Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, sounds and length. Lines, feelings and shots can be added and removed |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
 | Transitions, sound effects, weather and music | Works. All made in code, so there is nothing to license |
 | Sample films, *The Voicemail*, *The Empty Chair* and *I'm Fine* | Their project files are here; the finished videos are not |
 | Video export from the studio | Works. A tall MP4, 1080 by 1920. Needs ffmpeg |
 | Your AI running the studio | Not built yet |
-| New films and voices from the studio | Not built yet |
+| Recording voices from the studio | Not built yet. A new line is silent, and its words still show |
 | Using your own sounds, pictures or video | Not built yet |
 
 ## Try it

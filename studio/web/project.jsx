@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from './api.js';
 import { Shell, Films, recent, useProjects } from './library.jsx';
 import { Pick, Notes } from './parts.jsx';
+import { NewFilm } from './new-film.jsx';
 
 const VOICES = { af_heart: 'Heart', am_michael: 'Michael', bm_george: 'George' };
 const Tree = ({ files }) => <ul class="tree">{files.map((f) => <li key={f.name}>{f.files ? <details><summary>{f.name}</summary>{f.files.length ? <Tree files={f.files} /> : <p class="soft">Empty</p>}</details> : f.name}</li>)}</ul>;
@@ -22,15 +23,16 @@ function Lessons({ lessons }) {
 }
 
 export function Project({ name }) {
-  const { projects, error, setError } = useProjects(), [tab, setTab] = useState('films'), [files, setFiles] = useState(null), P = projects?.find((p) => p.name === name);
+  const { projects, error, setError } = useProjects(), [tab, setTab] = useState('films'), [files, setFiles] = useState(null), [making, setMaking] = useState(false), P = projects?.find((p) => p.name === name);
   useEffect(() => { document.title = (P?.title ?? 'Project') + ' - Puppetreel'; }, [P?.title]);
   useEffect(() => { if (tab === 'files') api.files(name).then(setFiles, (e) => setError(e.message)); }, [tab]);
   if (!P) return <Shell projects={projects} at={name} error={error}>{projects ? <h1>There is no project called {name}</h1> : !error && <h1>Opening the project…</h1>}</Shell>;
   const lessons = readLessons(P.lessons), shared = ['people', 'voices', 'look', 'lessons'].includes(tab);
   return <Shell projects={projects} at={name} error={error}>
-    <h1>{P.title}</h1>
+    <div class="head"><h1>{P.title}</h1><button type="button" class="main" onClick={() => setMaking(true)}>New film</button></div>
+    {making && <NewFilm projects={[P]} close={() => setMaking(false)} />}
     <Pick label="What to show" value={tab} set={setTab} options={[['films', 'Films ' + P.films.length], ['people', 'People'], ['voices', 'Voices'], ['look', 'Look'], ['lessons', 'Lessons ' + lessons.length], ['files', 'Files']]} />
-    {tab === 'films' && (P.films.length ? <Films films={recent([P])} /> : <section class="card"><h2>No films in this project yet</h2><p>Your own AI can make one by working in this folder. Its instructions are in <code>AGENTS.md</code>.</p><p class="soft path">{P.folder}</p></section>)}
+    {tab === 'films' && (P.films.length ? <Films films={recent([P])} /> : <section class="card"><h2>No films in this project yet</h2><p>Press New film to write one. Your own AI can also make one by working in this folder. Its instructions are in <code>AGENTS.md</code>.</p><p class="soft path">{P.folder}</p></section>)}
     {shared && <section class="card"><p class="soft">Every film in this project shares this. Your AI reads it before it starts, so the next film matches the last.</p>
       {tab === 'people' && (P.people ? <Notes text={P.people} level={2} /> : <p>No people are described yet.</p>)}
       {tab === 'voices' && <Voices cast={P.cast} />}

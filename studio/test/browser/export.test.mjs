@@ -1,5 +1,5 @@
 // Export, for real: Chrome draws a short film, ffmpeg joins it, and the page shows it. Needs ffmpeg.
-import { describe, test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import { execFileSync } from 'node:child_process';
+import { after, describe, test } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import { execFileSync } from 'node:child_process';
 import { open, nap, FILM, edit } from './open.mjs'; import { json, read, write } from '../helpers.mjs'; import { LINES, ACTING, CAMERA, STORY } from '../../files.mjs';
 
 // The first eight seconds of The Voicemail, so the test is quick.
@@ -9,8 +9,10 @@ function short(d) {
   write(`${d}/${LINES}`, JSON.stringify(lines)); write(`${d}/${ACTING}`, JSON.stringify(before(json(`${d}/${ACTING}`)))); write(`${d}/${CAMERA}`, JSON.stringify({ ...cam, length: 8, shots: before(cam.shots) }));
   return lines;
 }
+// Its own place for temporary files, so another export on this computer is never mistaken for one of these.
+const MINE = process.env.TMPDIR = fs.mkdtempSync(os.tmpdir() + '/puppetreel-test-'); after(() => fs.rmSync(MINE, { recursive: true, force: true, maxRetries: 5 }));
 const left = (d) => ({ files: fs.readdirSync(d).filter((f) => f.startsWith('.film')), folders: fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('puppetreel-video-')) });
-const running = () => execFileSync('ps', ['-axo', 'command']).toString().split('\n').filter((l) => /puppetreel-video-\w{6}/.test(l) && !l.includes('--type='));
+const running = () => execFileSync('ps', ['-axo', 'command']).toString().split('\n').filter((l) => l.includes(MINE) && /puppetreel-video-\w{6}/.test(l) && !l.includes('--type='));
 
 // Waits until the button says Export again. Asked from here, because Chrome's driver gives up on any single question after three minutes.
 async function made(P, t) {

@@ -15,6 +15,8 @@ const PLACES = {
 const NAMES = { chrome: ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'], ffmpeg: ['ffmpeg'] };
 const HELP = { darwin: 'On a Mac with Homebrew, run "brew install ffmpeg" in Terminal.', win32: 'On Windows, run "winget install ffmpeg".' }[process.platform] ?? 'Install it with your package manager.';
 const MISSING = { chrome: 'Making a video needs Chrome, and it wasn\'t found. Install it, or set CHROME to where it is.', ffmpeg: `Making a video needs ffmpeg, a free program, and it wasn't found. ${HELP}` };
+// How Chrome draws 3D. Away from a Mac, let it draw without a graphics card: slower, but it works. Only for our own page.
+export const DRAWING = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--enable-unsafe-swiftshader'];
 const works = (p) => { try { fs.accessSync(p, fs.constants.X_OK); return fs.statSync(p).isFile(); } catch { return false; } };
 export function findTool(name, asked = process.env[name.toUpperCase()]) {
   if (asked) { if (works(asked)) return asked; throw new Plain(`${name === 'chrome' ? 'Chrome' : name} isn't at ${asked}.`); }
@@ -55,7 +57,7 @@ export async function makeSound({ dir, film, to, ffmpeg, signal }) {
 const bundle = () => build({ entryPoints: [path.join(HERE, 'video-page.js')], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'none', logLevel: 'silent' }).then((r) => r.outputFiles[0].text);
 export async function openPage({ film, width, chrome, signal, code }) {
   code ??= await bundle(); signal?.throwIfAborted();
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'puppetreel-video-')), c = spawn(chrome, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + home, '--no-first-run', '--disable-background-networking', '--disable-extensions', '--mute-audio', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'puppetreel-video-')), c = spawn(chrome, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + home, '--no-first-run', '--disable-background-networking', '--disable-extensions', '--mute-audio', ...DRAWING, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const waiting = new Map(); let n = 0, gone, chunks = [];
   const lost = (e) => { gone ??= e; for (const w of waiting.values()) w.no(gone); waiting.clear(); }, closed = new Promise((r) => { c.on('close', r); c.on('error', r); });
   c.on('error', lost); c.on('close', () => lost(Error('Chrome closed before the video was finished.'))); c.stdio[3].on('error', lost); c.stdio[4].on('error', lost);

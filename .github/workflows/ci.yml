@@ -18,7 +18,7 @@ concurrency:
 # Only on GitHub's computers. Never connect your own computer to a public repo: a stranger's pull request could run code on it.
 jobs:
   quick:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -30,7 +30,7 @@ jobs:
       - name: Sample films have no mistakes
         run: for f in projects/*/films/*/; do node "${f%/films/*}/_tools/film.mjs" check "$f"; done
   browser:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -40,13 +40,13 @@ jobs:
       - name: The studio in Chrome, used like a person would
         run: npm run test:browser
   export:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - run: npm ci --no-audit --no-fund
-      - run: command -v ffmpeg || brew install ffmpeg
+      - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg)
       - name: Real videos, made from the studio
         run: npm run test:export

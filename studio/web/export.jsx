@@ -24,7 +24,7 @@ export function ExportDialog({ view, silent, url, close, ask, stuck }) {
         {video.old && <p class="warn">The film changed after this video was made.</p>}
       </>}
       <p>A tall MP4, 1080 by 1920, for TikTok, Reels and Shorts, with the sounds you hear here.{video ? '' : ' It can take a few minutes.'}</p>
-      {silent > 0 && <p class="warn">{plural(silent, 'line')} will be silent, because the words changed after the voice was recorded.</p>}
+      {silent > 0 && <p class="warn">{plural(silent, 'line')} will be silent, because no voice is recorded for the words yet.</p>}
       <div class="row">
         {video && <a class="btn main" href={`${url}/film.mp4`} download={`${view.title}.mp4`}>Download, {size(video.size)}</a>}
         <button type="button" class={video ? '' : 'main'} disabled={busy} onClick={() => go('export')}>{video ? 'Make it again' : 'Make the video'}</button>

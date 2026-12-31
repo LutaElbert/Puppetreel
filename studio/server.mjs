@@ -1,5 +1,5 @@
 // The studio's own small server. It listens on this computer only, and only for its own page.
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { build } from 'esbuild'; import { openFilm, Refused } from './store.mjs'; import { STORY, STEP_FILES } from './files.mjs'; import { steps, next, nice } from './progress.mjs'; import { makeExports } from './exports.mjs';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { build } from 'esbuild'; import { openFilm, Refused } from './store.mjs'; import { STORY, STEP_FILES } from './files.mjs'; import { steps, next, nice } from './progress.mjs'; import { makeExports } from './exports.mjs'; import { createFilm } from './create.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), need = createRequire(import.meta.url), LIMIT = 64 * 1024, NAME = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,99}$/;
 class Stop extends Error { constructor(status, message) { super(message); this.status = status; } }
 const HEADERS = { 'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'cross-origin-resource-policy': 'same-origin', 'cross-origin-opener-policy': 'same-origin', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' };
@@ -55,6 +55,7 @@ export async function startServer({ folder, port = 4311, every = 1000, startVide
     if (url === '/api/projects' && req.method !== 'POST') return json(res, 200, projects());
     if (url === '/api/events' && req.method === 'GET') { res.writeHead(200, { ...HEADERS, 'content-type': 'text/event-stream' }); res.write(':\n\n'); listeners.add(res); return res.on('close', () => listeners.delete(res)); }
     if (at.length === 3 && at[2] === 'files' && req.method !== 'POST') return json(res, 200, tree(project(at[1])));
+    if (at.length === 3 && at[2] === 'films' && req.method === 'POST') { const b = await body(req), name = createFilm(project(at[1]), b), f = film(at[1], name); tell(f); return json(res, 200, { film: name }); }
     if (at[2] !== 'films' || !at[3] || at.length > 6) throw new Stop(404, 'There is nothing here.');
     const f = film(at[1], at[3]);
     if (at.length === 4 && req.method !== 'POST') { f.store.look(); return json(res, 200, full(f)); }

@@ -3,7 +3,7 @@
 //   02_voices/lines.json   when each line starts, and what was recorded for it (never the words)
 //   03_acting/acting.json  feelings;  04_camera/camera.json  shots, light, sounds and where people stand
 // Every line, feeling, shot and sound has an ID that stays with it for good.
-import fs from 'node:fs'; import path from 'node:path'; import { createHash, randomInt } from 'node:crypto'; import { SOUNDS } from './mix.mjs'; import { ENTERS } from '../stage/enter.js';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash, randomInt } from 'node:crypto'; import { SOUNDS } from './mix.mjs'; import { ENTERS } from '../stage/enter.js'; import { talk } from './pieces.mjs';
 
 export const STORY = '01_story/story.md', LINES = '02_voices/lines.json', MOUTHS = '02_voices/env.json', ACTING = '03_acting/acting.json', CAMERA = '04_camera/camera.json';
 export const STEP_FILES = [STORY, LINES, ACTING, CAMERA]; // the files the studio writes
@@ -43,9 +43,10 @@ export function fromTexts(texts, cast) { const broken = [], script = readScript(
   broken.push(...faults(film, cast)); for (const l of times) if (l.id && !lines.some((x) => x.id === l.id)) broken.push(`lines.json has ${l.id}, but story.md does not.`); return { film, voices, broken }; }
 
 // The files for a film. A file whose content didn't change keeps its exact text, notes and spacing included.
-export function writeTexts(texts, film) { const out = { ...texts, [STORY]: writeScript(texts[STORY], film.lines) }, put = (f, was, now, text) => { if (!same(was, now)) out[f] = text(now); };
+// "spare" has the recordings of lines that were taken out, so a line that comes back has its voice again.
+export function writeTexts(texts, film, spare = {}) { const out = { ...texts, [STORY]: writeScript(texts[STORY], film.lines) }, put = (f, was, now, text) => { if (!same(was, now)) out[f] = text(now); };
   const lines = JSON.parse(texts[LINES]), acts = JSON.parse(texts[ACTING]), cam = JSON.parse(texts[CAMERA]), { set, lines: _, acts: feelings, shots, ...rest } = film;
-  put(LINES, lines, inOrder(lines, film.lines, (l, o) => ({ ...(o ?? { id: l.id }), at: l.at })), rowsText); put(ACTING, acts, inOrder(acts, feelings, (a, o) => tidy(o, a)), rowsText);
+  put(LINES, lines, inOrder(lines, film.lines, (l, o) => ({ ...(o ?? spare[l.id] ?? { id: l.id }), at: l.at })), rowsText); put(ACTING, acts, inOrder(acts, feelings, (a, o) => tidy(o, a)), rowsText);
   const now = {}; for (const k of Object.keys(cam)) { if (k === 'shots') now.shots = inOrder(cam.shots, shots, (s, o) => tidy(o, s)); else if (k === 'sounds') now.sounds = inOrder(cam.sounds, rest.sounds ?? [], (s, o) => tidy(o, s)); else if (k === 'rain') now.rain = !!set.rain; else if (k in rest) now[k] = obj(rest[k]) ? tidy(cam[k], rest[k]) : rest[k]; } for (const k in rest) if (!(k in now) && !(k === 'sounds' && !rest.sounds?.length)) now[k] = rest[k]; if (!('rain' in now) && !set.rain) now.rain = false;
   put(CAMERA, cam, now, cameraText); return out; }
 // The same facts, in the order the file already had them.
@@ -71,7 +72,7 @@ export function check({ film: F, voices }) { const bad = [], hint = [], len = F.
   if (len > 45) hint.push('Longer than 45 seconds.'); return { bad, hint }; }
 
 // The film with its recordings joined in: what the stage draws. A line whose words changed is silent until it's recorded again.
-export function forStage({ film: F, voices }) { const lines = byTime(F.lines).map((l) => { const v = voices[l.id], fits = !!v?.d && v.said === said(l), words = l.text.split(' '); let k = 0; const caps = fits && v.captions?.reduce((n, c) => n + c[1], 0) === words.length && v.captions.map(([t, n]) => [t, words.slice(k, (k += n)).join(' ')]); return { ...l, d: fits ? v.d : Math.max(.8, Math.round(l.text.length * .6) / 10), env: fits ? v.env : null, ...(caps && { captions: caps }), ...(!fits && { mute: 1 }) }; });
+export function forStage({ film: F, voices }) { const lines = byTime(F.lines).map((l) => { const v = voices[l.id], fits = !!v?.d && v.said === said(l), words = l.text.split(' '); let k = 0; const caps = fits && v.captions?.reduce((n, c) => n + c[1], 0) === words.length && v.captions.map(([t, n]) => [t, words.slice(k, (k += n)).join(' ')]); return { ...l, d: fits ? v.d : talk(l.text), env: fits ? v.env : null, ...(caps && { captions: caps }), ...(!fits && { mute: 1 }) }; });
   return { ...F, rain: !!F.set.rain, shots: byTime(F.shots), acts: byTime(F.acts), lines }; }
 
 // Gives an ID to everything that has none, and touches nothing else. Random, so a deleted ID never comes back on something new.

@@ -8,6 +8,8 @@
 | Files | `studio/files.mjs` | The only code that knows the file format. Checks every film it reads |
 | Keeper | `studio/keeper.js` | The one place that changes a film. Undo, history, and who changed what |
 | Saving | `studio/store.mjs` | One open film: saving, outside changes, restarts |
+| New films | `studio/create.mjs` | Turns a title and who says what into a film. Built in a hidden folder, then moved into place |
+| Pieces | `studio/pieces.mjs` | What can be added to a film, and where there is room for it |
 | Hand edits | `studio/hand.mjs` | The list of things a person can change. The page and the server share it |
 | Sound | `studio/mix.mjs` | Every effect, the weather and the music, made in code. The studio and the video share it |
 | Server | `studio/server.mjs` | Shows the page, reads films, takes changes. Only for this computer |
@@ -25,7 +27,7 @@
 | `03_acting/acting.json` | Who feels what, when |
 | `04_camera/camera.json` | Shots, transitions, light, weather and sounds |
 
-Every line, feeling, shot and sound has an ID that never changes. If a line's words change, its recording no longer fits, so it goes silent until it's recorded again.
+Every line, feeling, shot and sound has an ID that never changes. If a line's words change, its recording no longer fits, so it goes silent until it's recorded again. A line you remove leaves its recording in the folder, so undo brings back its voice too.
 
 ## How a change is saved
 1. Take a turn. If two studios are open on one folder, one waits for the other.

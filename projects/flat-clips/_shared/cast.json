@@ -1,0 +1,6 @@
+{
+  "bo": { "voice": "am_michael", "speed": 1.08 },
+  "kit": { "voice": "af_heart", "speed": 1.06 },
+  "nan": { "voice": "bf_emma", "speed": 0.92 },
+  "tim": { "voice": "af_nicole", "speed": 1.1 }
+}

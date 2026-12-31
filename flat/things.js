@@ -1,0 +1,60 @@
+// Things people use. A thing stands on its x and y, unless a row in "moves" puts it in a hand, moves it, or lets it fall.
+import { FLOOR } from './moves.js';
+const { sin, cos, PI, min, max, abs, exp } = Math, ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+// tall and wide in the picture, grip: how far below the hand its foot is, bounce, spin: how it falls. "stands" can't be held.
+export const KINDS = {
+  cup: { tall: 62, wide: 60, grip: 28, bounce: .25, spin: 260, lie: 90 }, cake: { tall: 92, wide: 130, grip: 10, bounce: .05, spin: 150, lie: 180 }, card: { tall: 10, wide: 78, grip: 5, bounce: .1, spin: 420, lie: 0 }, ball: { tall: 72, wide: 72, grip: 36, bounce: .62, spin: 200 }, box: { tall: 112, wide: 140, grip: 34, bounce: .12, spin: 40, lie: 0 }, gift: { tall: 104, wide: 112, grip: 30, bounce: .14, spin: 40, lie: 0 },
+  phone: { tall: 74, wide: 42, grip: 34, bounce: .2, spin: 320, lie: 90 }, book: { tall: 66, wide: 88, grip: 30, bounce: .1, spin: 180, lie: 90 }, letter: { tall: 60, wide: 84, grip: 28, bounce: 0, spin: 60, lie: 0 }, sandwich: { tall: 46, wide: 92, grip: 20, bounce: .08, spin: 240, lie: 180 }, balloon: { tall: 210, wide: 92, grip: 6, bounce: 0, spin: 0 }, bag: { tall: 128, wide: 104, grip: 112, bounce: .06, spin: 40, lie: 0 }, clock: { tall: 92, wide: 88, grip: 40, bounce: .25, spin: 240, lie: 90 }, umbrella: { tall: 230, wide: 260, grip: 34, bounce: 0, spin: 60 }, plant: { tall: 190, wide: 110, grip: 40, bounce: .05, spin: 130, lie: 90 },
+  cards: { tall: 330, wide: 260, stands: 1 }, table: { tall: 240, wide: 620, stands: 1 }, chair: { tall: 250, wide: 150, stands: 1 }, door: { tall: 560, wide: 270, stands: 1 }, lamp: { tall: 440, wide: 130, stands: 1 }, bench: { tall: 130, wide: 380, stands: 1 }, tree: { tall: 620, wide: 340, stands: 1 },
+};
+export const DOES = ['fall', 'roll', 'shake', 'open', 'close', 'collapse', 'pop', 'appear', 'tip'];
+const G = 2600;
+// How something falls: down faster and faster, a bounce or two, then still. Returns where, and how much it has turned.
+function falls(K, s, high, push) { let v = 0, y = 0, x = 0, left = s, turns = 0, hits = 0, first = 0; for (let i = 0; i < 6; i++) { const d = high - y, T = (-v + Math.sqrt(v * v + 2 * G * max(0, d))) / G; if (left < T) { y += v * left + G * left * left / 2; x += push * left; turns += left; return { x, y, turns, hits, first, down: false }; } left -= T; x += push * T; turns += T; v = -(v + G * T) * K.bounce; hits++; first ||= s - left; y = high; push *= .6; if (abs(v) < 130) break; } return { x, y: high, turns, hits, first, down: true, rest: left }; }
+
+export function thingAt(C, o, t, hand) {
+  const K = KINDS[o.kind], size = o.size ?? 1, tall = K.tall * size, S = { x: o.x ?? 0, y: o.y ?? FLOOR, turn: 0, sx: 1, sy: 1, open: o.open ? 1 : 0, gone: o.hidden ? 1 : 0, held: null, since: null, tall, size };
+  const rows = [...(o.moves ?? [])].sort((a, b) => a.at - b.at);
+  for (const [i, m] of rows.entries()) { const s = t - m.at; if (s < -1e-6) break; const was = { ...S }; S.held = null;
+    if (m.in) { const [who, side] = m.in.split('.'), h = hand(C, who, side, min(t, rows[i + 1]?.at ?? t)), q = m.at <= 0 ? 1 : ease(s / .14), up = K.grip * size; S.x = was.x + (h.x - was.x) * q; S.y = was.y + (h.y + up - was.y) * q; S.turn = was.turn * (1 - q) + (m.turn ?? 0) * q; S.held = { who, side }; S.gone = 0; continue; }
+    if (m.to) { const d = m.take ?? .5, q = ease(s / d), u = max(0, min(1, s / d)); S.x = was.x + (m.to[0] - was.x) * q; S.y = was.y + (m.to[1] - was.y) * q - (m.arc ?? 0) * 4 * u * (1 - u); S.turn = was.turn + ((m.turn ?? 0) - was.turn) * q + (m.spin ?? 0) * u; if (s > d) { const k = exp(-(s - d) * 16) * cos((s - d) * 30) * .12; S.sy = 1 - k; S.sx = 1 + k; } continue; }
+    if (m.do === 'fall') { const high = max(0, (m.onto ?? FLOOR) - was.y), f = falls(K, s, high, m.push ?? 0), way = (m.push ?? 0) < 0 ? -1 : 1; S.x = was.x + f.x; S.y = was.y + f.y; const total = K.lie ?? null; let turn = was.turn + way * K.spin * f.turns; if (total !== null && f.first) { const goal = way * (total + 360 * Math.round((abs(turn) - total) / 360)); turn += (goal - turn) * ease((s - f.first) / .22); } S.turn = turn; const near = f.first && s - f.first < .16 ? (1 - (s - f.first) / .16) * .22 : 0; S.sy = 1 - near; S.sx = 1 + near; S.lies = K.lie === 90 && f.first ? ease((s - f.first) / .22) : 0; continue; }
+    if (m.do === 'roll') { const v = m.push ?? 300, d = m.take ?? 1.2, u = min(s, d), x = v * (u - u * u / (2 * d)); S.x = was.x + x; S.turn = was.turn + x / (tall / 2) * 180 / PI; continue; }
+    if (m.do === 'shake') { if (s < .5) S.turn = was.turn + sin(s * 62) * 7 * (1 - s / .5); continue; }
+    if (m.do === 'tip') { S.turn = was.turn + (m.push < 0 ? -1 : 1) * 16 * sin(min(1, s / .5) * PI); continue; }
+    if (m.do === 'open' || m.do === 'close') { const q = ease(s / .35); S.open = was.open + ((m.do === 'open' ? 1 : 0) - was.open) * q; continue; }
+    if (m.do === 'collapse') { S.since = s; S.push = m.push ?? 1; continue; }
+    if (m.do === 'pop') { S.gone = s >= 0 ? 1 : 0; continue; } if (m.do === 'appear') { S.gone = 0; const q = min(1, s / .12), k = q < 1 ? q : 1 + exp(-(s - .12) * 12) * cos((s - .12) * 24) * .16; S.sx = S.sy = max(.01, k); } }
+  return S; }
+
+// ---- how each one looks. The foot of the thing is at 0, 0.
+const card = (p, x, y, a) => p.at(x, y, a, 1, 1, () => p.box(-5, -44, 10, 88, '#FFFFFF', { r: 3, w: 5 }));
+const L = 88, lean = 17, H = L * cos(lean * PI / 180), row = (n) => -(n * (H + 9) + H / 2), CARDS = [[-74, row(0), lean], [-48, row(0), -lean], [-13, row(0), lean], [13, row(0), -lean], [48, row(0), lean], [74, row(0), -lean], [-31, row(0) - H / 2 - 4, 90], [44, row(0) - H / 2 - 4, 90], [-44, row(1), lean], [-18, row(1), -lean], [18, row(1), lean], [44, row(1), -lean], [0, row(1) - H / 2 - 4, 90], [-13, row(2), lean], [13, row(2), -lean]];
+const COLOUR = { cup: '#E9E2D6', cake: '#F7C6CF', ball: '#D9654C', box: '#C99A63', gift: '#5F8FC4', book: '#4B9A75', balloon: '#D9654C', bag: '#D9B27C', clock: '#D9654C', umbrella: '#8D5AA8', plant: '#C97A52', table: '#8A5A44', chair: '#8A5A44', door: '#4B7F8C', lamp: '#F2CF7C', bench: '#A5714F', tree: '#5E9E6E' };
+const DRAW = {
+  cup(p, c) { p.shape('M26 -46 Q56 -46 50 -26 Q46 -12 24 -14', 'transparent', { w: 0 }); p.line('M24 -46 Q52 -48 48 -28 Q44 -14 22 -16'); p.shape('M-28 -60 L28 -60 L22 -4 Q0 2 -22 -4Z', c); },
+  cake(p, c) { p.round(0, -4, 66, 9, '#FFFFFF'); p.box(-54, -58, 108, 52, '#F3DDB0', { r: 8 }); p.shape('M-54 -50 Q-54 -66 -40 -66 L40 -66 Q54 -66 54 -50 L54 -40 Q42 -26 30 -40 Q18 -24 6 -40 Q-6 -26 -18 -40 Q-30 -24 -42 -40 Q-50 -32 -54 -40Z', c); p.round(0, -74, 11, 11, '#D8402C'); },
+  card(p) { p.box(-39, -9, 78, 9, '#FFFFFF', { r: 3, w: 5 }); },
+  ball(p, c) { p.round(0, -36, 36, 36, c); p.line('M-32 -52 Q0 -30 32 -52 M-32 -20 Q0 -42 32 -20', { ink: '#FFFFFF', w: 6 }); p.round(0, -36, 36, 36, 'transparent'); },
+  box(p, c, S) { p.box(-70, -96, 140, 96, c, { r: 4 }); p.box(-12, -96, 24, 30, '#E9D7B5', { r: 0, w: 4 }); const a = S.open; for (const s of [-1, 1]) p.at(s * 70, -96, s * a * -118, 1, 1, () => p.shape(`M0 0 L${-s * 70} 0 L${-s * 70} -9 L0 -9Z`, '#DDB27E')); },
+  gift(p, c, S) { p.box(-50, -78, 100, 78, c, { r: 4 }); p.box(-10, -78, 20, 78, '#F2CF7C', { r: 0, w: 4 }); p.at(0, -78 - 70 * S.open, 24 * S.open, 1, 1, () => { p.box(-56, -20, 112, 22, c, { r: 4 }); p.shape('M0 -20 Q-34 -50 -36 -26 Q-30 -14 0 -20 Q34 -50 36 -26 Q30 -14 0 -20Z', '#F2CF7C'); }); },
+  phone(p, c) { p.box(-21, -74, 42, 74, '#2B2F42', { r: 8 }); p.box(-14, -64, 28, 48, c ?? '#BFE4FF', { r: 3, w: 0 }); },
+  book(p, c) { p.box(-44, -66, 88, 66, c, { r: 4 }); p.line('M-32 -64 V-2', { w: 5 }); p.box(-16, -50, 46, 16, '#FFF4E0', { r: 3, w: 4 }); },
+  letter(p) { p.box(-42, -60, 84, 60, '#FFFFFF', { r: 3 }); p.line('M-40 -56 L0 -24 L40 -56', { w: 5 }); p.round(0, -22, 9, 9, '#D8402C', { w: 4 }); },
+  sandwich(p) { p.box(-46, -14, 92, 14, '#E3B577', { r: 6 }); p.shape('M-48 -16 Q-36 -4 -24 -16 Q-12 -4 0 -16 Q12 -4 24 -16 Q36 -4 48 -16 L46 -24 L-46 -24Z', '#7DB46C', { w: 4 }); p.box(-46, -30, 92, 9, '#F2CF7C', { r: 2, w: 4 }); p.shape('M-46 -30 Q-46 -48 -28 -48 L28 -48 Q46 -48 46 -30Z', '#E3B577'); },
+  balloon(p, c) { p.line('M0 0 Q12 -40 0 -80 Q-6 -92 0 -104', { w: 4 }); p.shape('M-8 -98 L8 -98 L0 -110Z', c); p.shape('M0 -106 Q-46 -130 -46 -164 Q-46 -210 0 -210 Q46 -210 46 -164 Q46 -130 0 -106Z', c); p.line('M-26 -176 Q-24 -192 -10 -196', { ink: '#FFFFFF', w: 6 }); },
+  bag(p, c) { p.line('M-22 -92 Q-22 -126 0 -126 Q22 -126 22 -92'); p.shape('M-46 -92 L46 -92 L52 0 L-52 0Z', c); },
+  clock(p, c) { p.line('M-28 -8 L-36 0 M28 -8 L36 0'); for (const s of [-1, 1]) p.round(s * 26, -84, 15, 11, c); p.round(0, -46, 40, 40, c); p.round(0, -46, 28, 28, '#FFFFFF', { w: 5 }); p.line('M0 -46 V-64 M0 -46 L12 -40', { w: 5 }); },
+  umbrella(p, c) { p.line('M0 -14 V-200', { w: 8 }); p.line('M0 -14 Q0 4 14 4 Q26 4 26 -8', { w: 8 }); p.shape('M-130 -138 Q-118 -228 0 -230 Q118 -228 130 -138 Q108 -158 86 -138 Q64 -158 43 -138 Q22 -158 0 -138 Q-22 -158 -43 -138 Q-64 -158 -86 -138 Q-108 -158 -130 -138Z', c); p.line('M0 -230 V-242'); },
+  plant(p, c) { for (const [x, y, a] of [[-34, -120, -38], [34, -124, 38], [-14, -150, -12], [18, -152, 14]]) p.at(0, -60, a, 1, 1, () => p.shape('M0 0 Q-26 -50 0 -112 Q26 -50 0 0Z', '#5E9E6E')); p.shape('M-40 -66 L40 -66 L28 0 L-28 0Z', c); p.box(-46, -78, 92, 18, c, { r: 4 }); },
+  cards(p, c, S) { const s = S.since; CARDS.forEach(([x, y, a], k) => { const n = s === null ? -1 : s - (14 - k) * .035 - .05; if (n <= 0) return card(p, x + (s > 0 ? sin(s * 50 + k) * 3 : 0), y, a); const way = S.push < 0 ? -1 : 1, v = way * (150 + (k * 5 % 7) * 58) * max(.4, abs(S.push) > 1 ? 1 : abs(S.push)), flat = -6 - (k * 4 % 5) * 7, T = (Math.sqrt(150 * 150 + 2 * G * max(1, flat - y)) + 150) / G, spin = (k % 2 ? -1 : 1) * (420 + k % 3 * 160); if (n < T) return card(p, x + v * n, y - 150 * n + G * n * n / 2, a + spin * n); const q = min(1, (n - T) / .24), hit = a + spin * T, end = 90 + (k * 37 % 13 - 6), off = ((hit - end + 90) % 180 + 180) % 180 - 90; card(p, x + v * T + v * .12 * (1 - (1 - q) ** 2), flat, end + off * (1 - q)); }); },
+  table(p, c, S, o) { const w = (o.wide ?? 620) / 2; for (const s of [-1, 1]) p.box(s * (w - 60) - 14, -214, 28, 214, '#6E4636', { r: 3 }); p.box(-w, -240, 2 * w, 34, c, { r: 8 }); },
+  chair(p, c) { for (const x of [-52, 52]) p.box(x - 9, -112, 18, 112, '#6E4636', { r: 3 }); p.box(-62, -250, 20, 150, c, { r: 6 }); p.box(-66, -126, 132, 24, c, { r: 8 }); },
+  door(p, c, S) { p.box(-146, -572, 292, 572, '#EFE6D8', { r: 4 }); p.box(-124, -550, 248, 550, '#2B2433', { r: 0 }); const w = 248 * (1 - .8 * S.open); p.shape(`M-124 -550 L${-124 + w} ${-550 - 26 * S.open} L${-124 + w} ${22 * S.open} L-124 0Z`, c); p.round(-124 + w * .86, -270, 11 * (1 - .5 * S.open), 11, '#F2CF7C'); },
+  lamp(p, c) { p.round(0, -6, 52, 11, '#4A4A55'); p.line('M0 -12 V-330', { w: 11 }); p.shape('M-38 -430 L38 -430 L66 -326 L-66 -326Z', c); },
+  bench(p, c) { for (const x of [-150, 150]) p.box(x - 12, -80, 24, 80, '#4A4A55', { r: 3 }); p.box(-190, -102, 380, 26, c, { r: 6 }); p.box(-190, -190, 380, 24, c, { r: 6 }); p.line('M-150 -166 V-102 M150 -166 V-102'); },
+  tree(p, c) { p.shape('M-30 0 Q-16 -120 -22 -260 L22 -260 Q16 -120 30 0Z', '#7A5240'); p.shape('M-150 -330 Q-190 -430 -110 -480 Q-100 -600 10 -610 Q120 -606 124 -490 Q196 -440 150 -330 Q90 -240 0 -262 Q-90 -240 -150 -330Z', c); },
+};
+export function drawThing(p, o, S) { if (S.gone) return; const K = KINDS[o.kind], mid = K.tall / 2, r = S.turn * PI / 180; if (!K.stands && !S.held && K.lie !== undefined && S.y >= FLOOR - 1) p.round(S.x, FLOOR + 2, K.wide * S.size * .5, 7, 'rgba(27,22,32,.16)', { w: 0 });
+  // It turns round its middle, and what lies on its side lies on the ground.
+  const low = K.stands ? 0 : mid - (abs(cos(r)) * mid + abs(sin(r)) * K.wide / 2); p.at(S.x, S.y, 0, S.size * S.sx, S.size * S.sy, () => p.at(0, -mid + (S.held ? 0 : low * (S.lies ?? (r ? 1 : 0))), S.turn, 1, 1, () => p.at(0, mid, 0, 1, 1, () => DRAW[o.kind](p, o.colour ?? COLOUR[o.kind], S, o)))); }

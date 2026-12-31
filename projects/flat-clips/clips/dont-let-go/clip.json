@@ -1,0 +1,61 @@
+{
+  "title": "Don't Let Go",
+  "about": "Tim has one job: hold the balloon.",
+  "length": 17.5,
+  "shape": "tall",
+  "place": "park",
+  "people": {"kit": {"x": 860}, "tim": {"x": 1060}},
+  "lines": [
+    {"at": 0.9, "who": "kit", "text": "Don't let go."},
+    {"at": 2.5, "who": "tim", "text": "I won't."},
+    {"at": 13.0, "who": "kit", "text": "Where's the balloon?"}
+  ],
+  "acting": [
+    {"at": 0, "who": "kit", "feel": "happy", "look": "tim", "hands": "rest", "right": [950, 640], "thought": "Here, this is important."},
+    {"at": 0, "who": "tim", "feel": "happy", "look": "balloon", "hands": "rest", "thought": "A balloon!"},
+    {"at": 0.8, "who": "kit", "feel": "careful", "look": "tim", "right": [985, 680], "thought": "Take it. Careful."},
+    {"at": 1.5, "who": "tim", "feel": "proud", "look": "balloon", "left": [978, 690], "thought": "Mine!"},
+    {"at": 2.4, "who": "tim", "feel": "proud", "look": "kit", "left": [978, 690], "thought": "Of course I won't."},
+    {"at": 2.3, "who": "kit", "feel": "smug", "look": "tim", "hands": "hips", "thought": "Good."},
+    {"at": 3.7, "who": "kit", "feel": "calm", "look": "left", "hands": "rest", "to": 300, "thought": "Off I go."},
+    {"at": 4.6, "who": "tim", "feel": "happy", "look": "balloon", "left": [978, 690], "thought": "I'm so good at this."},
+    {"at": 6.0, "who": "tim", "feel": "uhoh", "look": "right", "left": [978, 690], "thought": "Who's that over there?"},
+    {"at": 6.8, "who": "tim", "feel": "happy", "look": "right", "hands": "up", "jump": 70, "thought": "HELLO!"},
+    {"at": 8.0, "who": "tim", "feel": "happy", "look": "right", "hands": "wave", "thought": "Hi! Hi!"},
+    {"at": 9.2, "who": "tim", "feel": "calm", "look": "ahead", "hands": "rest", "thought": "Something is missing."},
+    {"at": 10.0, "who": "tim", "feel": "uhoh", "look": [1000, 600], "left": [978, 690], "thought": "My hand is empty."},
+    {"at": 10.8, "who": "tim", "feel": "shock", "look": "up", "hands": "cheeks", "how": "quick", "thought": "NO."},
+    {"at": 10.6, "who": "kit", "feel": "happy", "look": "tim", "hands": "rest", "to": 860, "thought": "I'm back!"},
+    {"at": 12.3, "who": "tim", "feel": "worried", "look": "ahead", "hands": "together", "thought": "Be normal."},
+    {"at": 13.0, "who": "kit", "feel": "confused", "look": "tim", "hands": "out", "thought": "Wait."},
+    {"at": 14.4, "who": "tim", "feel": "smug", "look": "up", "hands": "point", "right": [1160, 610], "tune": {"up": 10, "lo": 10}, "how": "slow", "thought": "Technically, it is up there."},
+    {"at": 15.3, "who": "kit", "feel": "deadpan", "look": "up", "hands": "rest", "how": "slow", "thought": "I had one rule."}
+  ],
+  "things": [
+    {"id": "balloon", "kind": "balloon", "moves": [{"at": 0, "in": "kit.right"}, {"at": 1.45, "in": "tim.left"}, {"at": 6.95, "to": [1130, -1700], "take": 7, "turn": 8}]}
+  ],
+  "effects": [
+    {"at": 6.85, "do": "exclaim", "on": "tim"},
+    {"at": 10.85, "do": "marks", "on": "tim"},
+    {"at": 12.5, "do": "sweat", "on": "tim"},
+    {"at": 13.1, "do": "question", "on": "kit"}
+  ],
+  "camera": [
+    {"at": 0, "on": ["kit", "tim"], "see": "whole", "y": -60},
+    {"at": 4.4, "on": "tim", "see": "half", "y": -40},
+    {"at": 6.6, "on": "tim", "see": "whole", "y": -150},
+    {"at": 9.9, "on": "tim", "see": "face"},
+    {"at": 12, "on": ["kit", "tim"], "see": "half", "y": -40},
+    {"at": 15.2, "x": 970, "y": 560, "tall": 1150, "push": 0.1}
+  ],
+  "sounds": [
+    {"at": 1.45, "play": "pop", "loud": 0.4},
+    {"at": 3.8, "play": "steps", "loud": 0.3},
+    {"at": 6.05, "play": "ding", "loud": 0.3},
+    {"at": 6.8, "play": "boing", "loud": 0.5},
+    {"at": 10.0, "play": "heart", "loud": 0.4},
+    {"at": 10.8, "play": "gasp", "loud": 0.8},
+    {"at": 10.9, "play": "steps", "loud": 0.3},
+    {"at": 15.4, "play": "crickets", "loud": 0.5}
+  ]
+}

@@ -28,7 +28,9 @@ jobs:
       - name: Files, saving, crashes, sounds and safety
         run: npm test
       - name: Sample films have no mistakes
-        run: for f in projects/*/films/*/; do node "${f%/films/*}/_tools/film.mjs" check "$f"; done
+        run: |
+          for f in projects/*/films/*/; do node "${f%/films/*}/_tools/film.mjs" check "$f"; done
+          for c in projects/flat-clips/clips/*/; do node projects/flat-clips/_tools/clip.mjs check "$c"; done
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

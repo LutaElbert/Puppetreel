@@ -5,6 +5,7 @@
   "rain": true,
   "light": {"lamp":1,"key":0.42},
   "actors": {"mara":{"on":1,"x":3.3,"z":0.9},"leo":{"on":1,"x":-3,"z":0.7}},
+  "signs": {"boat": "I'M FINE", "hall": "EVERYTHING IS FINE", "desk": "OK"},
   "weather": [
     {"at":0,"rain":1,"sun":0,"water":0},
     {"at":9.1,"water":0.34},

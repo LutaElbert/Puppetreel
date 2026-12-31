@@ -9,6 +9,7 @@
 | Keeper | `studio/keeper.js` | The one place that changes a film. Undo, history, and who changed what |
 | Saving | `studio/store.mjs` | One open film: saving, outside changes, restarts |
 | New films | `studio/create.mjs` | Turns a title and who says what into a film. Built in a hidden folder, then moved into place |
+| Story shapes | `studio/shapes.mjs` | Reads `_templates/stories`. The New film window and the skills share those files |
 | Pieces | `studio/pieces.mjs` | What can be added to a film, and where there is room for it |
 | Hand edits | `studio/hand.mjs` | The list of things a person can change. The page and the server share it |
 | Sound | `studio/mix.mjs` | Every effect, the weather and the music, made in code. The studio and the video share it |

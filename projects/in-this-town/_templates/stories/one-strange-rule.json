@@ -1,0 +1,19 @@
+{
+  "name": "One strange rule",
+  "about": "A town has a silly rule that is really about all of us. Then the person telling it gets caught.",
+  "lines": [
+    { "who": "me", "part": "The rule", "hint": "In this town, it rains every time…" },
+    { "who": "me", "part": "How long", "hint": "How long it has been like this" },
+    { "who": "me", "part": "What people do", "hint": "Everyone works around it instead of fixing it" },
+    { "who": "me", "part": "It gets silly", "hint": "What happened to somebody important" },
+    { "who": "me", "part": "It gets sillier", "hint": "What the town lost, in a few words" },
+    { "who": "me", "part": "The worst one", "hint": "But my neighbour Mara…" },
+    { "who": "mara", "part": "She does it", "hint": "She follows the rule, in two or three words" },
+    { "who": "me", "part": "One night", "hint": "He does something nobody does here" },
+    { "who": "leo", "part": "The real question", "hint": "What he asks or says to her" },
+    { "who": "mara", "part": "The true moment", "hint": "One honest sentence. No joke here" },
+    { "who": "me", "part": "The town changes", "hint": "What happens because she was honest" },
+    { "who": "mara", "part": "She turns it on him", "hint": "What about you, Leo?" },
+    { "who": "leo", "part": "Caught", "hint": "He does it too, which leads back to the first line" }
+  ]
+}

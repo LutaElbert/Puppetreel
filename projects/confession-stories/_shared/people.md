@@ -12,4 +12,4 @@
 
 Never said: why Leo was away, or why Dad might have been angry.
 
-Add a line here when a new film is made. Say if no person has watched it yet.
+Add a line here when a new film's video is made, with any new fact it tells. Say if no person has watched it yet.

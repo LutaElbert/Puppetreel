@@ -1,0 +1,23 @@
+{
+  "title": "New clip",
+  "about": "One sentence: who wants what, and what goes wrong.",
+  "length": 8,
+  "shape": "wide",
+  "place": "room",
+  "people": {"bo": {"x": 960}},
+  "lines": [],
+  "acting": [
+    {"at": 0, "who": "bo", "feel": "calm", "look": "ahead", "thought": "What he thinks here."},
+    {"at": 2, "who": "bo", "feel": "uhoh", "look": "right", "thought": "What he notices."},
+    {"at": 3.4, "who": "bo", "feel": "shock", "look": "right", "hands": "ready", "how": "quick", "thought": "The big moment."},
+    {"at": 5.4, "who": "bo", "feel": "deadpan", "look": "ahead", "how": "slow", "thought": "What he makes of it."}
+  ],
+  "things": [],
+  "effects": [],
+  "camera": [
+    {"at": 0, "on": "bo", "see": "whole"},
+    {"at": 3.2, "on": "bo", "see": "face"},
+    {"at": 5.2, "on": "bo", "see": "half"}
+  ],
+  "sounds": []
+}

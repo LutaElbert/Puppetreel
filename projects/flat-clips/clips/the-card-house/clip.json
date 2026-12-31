@@ -1,0 +1,52 @@
+{
+  "title": "The Card House",
+  "about": "Bo saves his card house from a sneeze, then knocks it down with a sigh of relief.",
+  "length": 14,
+  "shape": "wide",
+  "place": "room",
+  "people": {"bo": {"x": 760}},
+  "lines": [
+    {"at": 1.9, "who": "bo", "text": "Nobody breathe."}
+  ],
+  "acting": [
+    {"at": 0, "who": "bo", "feel": "careful", "look": "house", "right": [890, 478], "thought": "Last one. Slowly."},
+    {"at": 0.6, "who": "bo", "feel": "careful", "look": "house", "right": [912, 494], "how": "slow", "thought": "Down... down..."},
+    {"at": 1.6, "who": "bo", "feel": "proud", "look": "ahead", "hands": "fists", "thought": "I did it!"},
+    {"at": 3.3, "who": "bo", "feel": "calm", "look": "down", "hands": "rest", "tune": {"nr": 0.5}, "thought": "Hm. My nose."},
+    {"at": 3.9, "who": "bo", "feel": "uhoh", "look": "house", "hands": "fists", "tune": {"nr": 1}, "thought": "Oh no. Not now."},
+    {"at": 4.9, "who": "bo", "feel": "sneezy", "hands": "fists", "thought": "Ah... ahh..."},
+    {"at": 6.1, "who": "bo", "feel": "strain", "hands": "nose", "how": "quick", "tune": {"nr": 1}, "thought": "No you don't."},
+    {"at": 7.2, "who": "bo", "feel": "uhoh", "look": "house", "hands": "nose", "tune": {"nr": 0.8}, "thought": "Is it still there?"},
+    {"at": 8.0, "who": "bo", "feel": "relief", "look": "house", "hands": "rest", "thought": "It is. Phew."},
+    {"at": 9.0, "who": "bo", "feel": "breath", "hands": "rest", "thought": "A big breath in"},
+    {"at": 9.6, "who": "bo", "feel": "blow", "look": "house", "hands": "rest", "thought": "and out."},
+    {"at": 10.8, "who": "bo", "feel": "shock", "look": "house", "hands": "ready", "how": "quick", "thought": "What have I done?"},
+    {"at": 12.0, "who": "bo", "feel": "deadpan", "look": "ahead", "hands": "rest", "how": "slow", "thought": "Of course."}
+  ],
+  "things": [
+    {"id": "table", "kind": "table", "x": 1000, "wide": 1300},
+    {"id": "house", "kind": "cards", "x": 950, "y": 700, "moves": [{"at": 9.85, "do": "collapse"}], "size": 0.72},
+    {"id": "last", "kind": "card", "moves": [{"at": 0, "in": "bo.right"}, {"at": 1.55, "to": [950, 506], "take": 0.12}, {"at": 1.7, "do": "pop"}], "size": 0.72}
+  ],
+  "effects": [
+    {"at": 3.95, "do": "marks", "on": "bo"},
+    {"at": 6.3, "do": "sweat", "on": "bo"},
+    {"at": 9.65, "do": "puff", "on": "bo", "way": "right"}
+  ],
+  "camera": [
+    {"at": 0, "x": 860, "y": 490, "tall": 650},
+    {"at": 3.7, "on": "bo", "see": "face", "x": 70},
+    {"at": 8.0, "x": 880, "y": 490, "tall": 660},
+    {"at": 12, "x": 860, "y": 490, "tall": 600, "push": 0.1}
+  ],
+  "sounds": [
+    {"at": 1.6, "play": "ding", "loud": 0.4},
+    {"at": 3.9, "play": "pop", "loud": 0.6},
+    {"at": 4.9, "play": "gasp", "loud": 0.7},
+    {"at": 6.1, "play": "thud", "loud": 0.6},
+    {"at": 9.0, "play": "gasp", "loud": 0.4},
+    {"at": 9.55, "play": "whoosh", "loud": 0.6},
+    {"at": 10.1, "play": "counter", "loud": 0.7},
+    {"at": 12.4, "play": "womp", "loud": 0.5}
+  ]
+}

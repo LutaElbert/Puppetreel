@@ -39,10 +39,10 @@ function run(file, args, { signal, input } = {}) {
 }
 
 // ---- the sound: the recordings, with the same music, weather and effects the studio plays
-export async function makeSound({ dir, film, to, ffmpeg, signal }) {
+export async function makeSound({ dir, film, to, ffmpeg, signal, voices = '02_voices' }) {
   const [L, R] = bed(heard(film), RATE), quick = ['-v', 'error', '-nostdin'];
   await Promise.all(film.lines.filter((l) => !l.mute).map(async (l) => {
-    const how = l.phone ? 'highpass=f=420,lowpass=f=2900,acrusher=bits=9:mix=0.25,volume=1.35' : 'highpass=f=70,aecho=0.9:0.5:23|37:0.10|0.06', { out } = await run(ffmpeg, [...quick, '-i', path.join(dir, '02_voices', l.id + '.wav'), '-ac', '1', '-ar', String(RATE), '-af', how, '-f', 'f32le', '-'], { signal }).done;
+    const how = l.phone ? 'highpass=f=420,lowpass=f=2900,acrusher=bits=9:mix=0.25,volume=1.35' : 'highpass=f=70,aecho=0.9:0.5:23|37:0.10|0.06', { out } = await run(ffmpeg, [...quick, '-i', path.join(dir, voices, l.id + '.wav'), '-ac', '1', '-ar', String(RATE), '-af', how, '-f', 'f32le', '-'], { signal }).done;
     const at = Math.round(l.at * RATE), loud = l.how === 'fast' ? 1.12 : 1;
     for (let i = 0; i < out.length >> 2 && at + i < L.length; i++) { const v = out.readFloatLE(i * 4) * loud; L[at + i] += v; R[at + i] += v; }
   }));
@@ -54,9 +54,9 @@ export async function makeSound({ dir, film, to, ffmpeg, signal }) {
 }
 
 // ---- the pictures. Chrome is spoken to through a pipe, so no other program can reach it, and it closes by itself if this one dies.
-const bundle = () => build({ entryPoints: [path.join(HERE, 'video-page.js')], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'none', logLevel: 'silent' }).then((r) => r.outputFiles[0].text);
-export async function openPage({ film, width, chrome, signal, code }) {
-  code ??= await bundle(); signal?.throwIfAborted();
+const bundle = (page = path.join(HERE, 'video-page.js')) => build({ entryPoints: [page], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'none', logLevel: 'silent' }).then((r) => r.outputFiles[0].text);
+export async function openPage({ film, width, chrome, signal, code, page: from }) {
+  code ??= await bundle(from); signal?.throwIfAborted();
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'puppetreel-video-')), c = spawn(chrome, ['--headless=new', '--remote-debugging-pipe', '--user-data-dir=' + home, '--no-first-run', '--disable-background-networking', '--disable-extensions', '--mute-audio', ...DRAWING, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const waiting = new Map(); let n = 0, gone, chunks = [];
   const lost = (e) => { gone ??= e; for (const w of waiting.values()) w.no(gone); waiting.clear(); }, closed = new Promise((r) => { c.on('close', r); c.on('error', r); });
@@ -74,7 +74,7 @@ export async function openPage({ film, width, chrome, signal, code }) {
   } catch (e) { await close(); throw e; }
 }
 
-// ---- all of it
+// ---- all of it. A flat clip gives its own film, page and voices folder; a 3D film needs none of them.
 // The film as it is in the files now. A line without its recording is silent, as in the studio.
 export function filmFor(dir, got = readFilm(dir)) {
   if (got.broken.length) throw new Plain('This film can\'t be used yet. ' + got.broken[0]);
@@ -84,9 +84,9 @@ export function filmFor(dir, got = readFilm(dir)) {
 }
 
 const cores = os.availableParallelism(), LANES = cores >= 8 ? 3 : cores >= 4 ? 2 : 1, BATCH = 8;
-export async function makeVideo(dir, { chrome, ffmpeg, signal, width = 1080, tell = () => {} } = {}) {
+export async function makeVideo(dir, { chrome, ffmpeg, signal, width = 1080, tell = () => {}, film = filmFor(dir), page, voices } = {}) {
   chrome = findTool('chrome', chrome); ffmpeg = findTool('ffmpeg', ffmpeg);
-  const began = new Date(), film = filmFor(dir), total = Math.round(film.length * FPS), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'puppetreel-video-')), to = path.join(dir, 'film.mp4'), half = path.join(dir, `.film-${process.pid}.mp4`);
+  const began = new Date(), total = Math.round(film.length * FPS), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'puppetreel-video-')), to = path.join(dir, 'film.mp4'), half = path.join(dir, `.film-${process.pid}.mp4`);
   // If one part fails, the others stop too.
   const own = new AbortController(), all = signal ? AbortSignal.any([signal, own.signal]) : own.signal; setMaxListeners(0, all); let done = 0;
   const lane = async (k, code) => {
@@ -100,8 +100,8 @@ export async function makeVideo(dir, { chrome, ffmpeg, signal, width = 1080, tel
     } catch (e) { own.abort(e); await enc?.done.catch(() => {}); throw e; } finally { await page.close(); }
   };
   try {
-    tell({ done: 0, total }); const code = await bundle(), sound = path.join(tmp, 'sound.wav');
-    const work = [makeSound({ dir, film, to: sound, ffmpeg, signal: all }), ...Array.from({ length: LANES }, (_, k) => lane(k, code))].map((p) => p.catch((e) => { own.abort(e); throw e; }));
+    tell({ done: 0, total }); const code = await bundle(page), sound = path.join(tmp, 'sound.wav');
+    const work = [makeSound({ dir, film, to: sound, ffmpeg, signal: all, voices }), ...Array.from({ length: LANES }, (_, k) => lane(k, code))].map((p) => p.catch((e) => { own.abort(e); throw e; }));
     const bad = (await Promise.allSettled(work)).some((r) => r.status === 'rejected'); if (bad) throw signal?.aborted ? signal.reason : own.signal.reason;
     fs.writeFileSync(path.join(tmp, 'parts.txt'), Array.from({ length: LANES }, (_, k) => `file '${k}.mp4'\n`).join(''));
     fs.rmSync(half, { force: true });

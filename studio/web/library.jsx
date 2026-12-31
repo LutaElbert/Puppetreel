@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, listen } from './api.js';
 import { pictures } from './stage-view.js';
-import { useLook, plural, link } from './parts.jsx';
+import { useLook, plural, link, linkTo } from './parts.jsx';
+import { clipPicture } from './clip-view.js';
 
 const STOPPED = 'The studio has stopped. Start it again with "npm start".';
 
@@ -45,20 +46,21 @@ const ago = (ms) => {
 export function recent(projects) {
   const seen = opened();
   return projects.flatMap((p) => p.films.map((f) => {
-    const at = seen[p.name + '/' + f.name] ?? 0;
-    return { ...f, project: p, key: p.name + '/' + f.name, used: Math.max(at, f.changed), when: at >= f.changed ? 'Opened ' + ago(at) : 'Changed ' + ago(f.changed) };
+    const key = p.name + (f.flat ? '/clip/' : '/') + f.name, at = seen[key] ?? 0;
+    return { ...f, project: p, key, used: Math.max(at, f.changed), when: at >= f.changed ? 'Opened ' + ago(at) : 'Changed ' + ago(f.changed) };
   })).sort((a, b) => b.used - a.used || a.title.localeCompare(b.title));
 }
 
 export function Films({ films, showProject }) {
-  const [pics, setPics] = useState({}), scenes = JSON.stringify(films.map((f) => [f.key, f.film]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  const [pics, setPics] = useState({}), scenes = JSON.stringify(films.map((f) => [f.key, f.film ?? f.clip]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
   useEffect(() => {
     const stops = films.filter((f) => f.film).map((f) => pictures(f.film, [[f.key, f.film.length * .6]], 240, 320, (k, src) => setPics((x) => ({ ...x, [k]: src }))));
+    stops.push(...films.filter((f) => f.clip).map((f) => clipPicture(f.clip, f.clip.length * .6, 240, 320, (src) => setPics((x) => ({ ...x, [f.key]: src })))));
     return () => stops.forEach((stop) => stop());
   }, [scenes]);
   return <ul class="film-grid">{films.map((f) => <li class="film-card" key={f.key}>
     <div class="pic">{pics[f.key] && <img src={pics[f.key]} alt="" width="240" height="320" />}</div>
-    <h3><a href={link(f.project.name, f.name)}>{f.title}</a></h3>
+    <h3><a href={linkTo(f.project.name, f)}>{f.title}</a></h3>
     <p class="soft">{[showProject && f.project.title, f.seconds && `${f.seconds} seconds`].filter(Boolean).join(', ')}</p>
     {f.steps.length > 0 && <p class="dots" role="img" aria-label={`${f.steps.filter((s) => s.done).length} of ${f.steps.length} steps done`}>{f.steps.map((s) => <i key={s.id} class={s.done ? 'done' : ''}></i>)}</p>}
     <p class={f.trouble ? 'warn' : ''}>{f.next ? <><strong>Next:</strong> {f.next}</> : 'Finished'}</p>

@@ -1,0 +1,36 @@
+{
+  "name": "The other side",
+  "about": "Somebody at home has an annoying habit. After a few days we see it was love.",
+  "style": "paper",
+  "shape": "tall",
+  "place": "porch",
+  "night": true,
+  "people": {"bo": {"x": 850, "looks": {"head": "mop", "hair": "#4A2F35", "top": "#D98E3F", "trim": "#F6DFB4", "legs": "#4A5578", "skin": "#D9A074", "nose": "#C98560"}}, "nan": {"x": 3500, "looks": {"top": "#8C5A7E", "trim": "#F2C9B8", "skin": "#D9A587", "nose": "#C98470", "hair": "#D8D2DC"}}},
+  "things": [
+    {"id": "door", "kind": "door", "x": 420, "layer": "back", "colour": "#B5574A"},
+    {"id": "glass", "kind": "window", "x": 690, "y": 690, "layer": "back", "open": true},
+    {"id": "lantern", "kind": "lantern", "x": 1085, "y": 470, "layer": "back", "open": true},
+    {"id": "switch", "kind": "switch", "x": 1108, "y": 690, "layer": "back", "open": true},
+    {"id": "pane", "kind": "window", "x": 3190, "y": 600, "layer": "back", "open": true},
+    {"id": "reading", "kind": "lamp", "x": 3730, "layer": "back", "open": true},
+    {"id": "chair", "kind": "armchair", "x": 3500, "layer": "back"},
+    {"id": "lap", "kind": "blanket", "x": 3500}
+  ],
+  "beats": [
+    {"part": "Monday: what annoys him", "hint": "Nan. You left the light on again.", "who": "bo", "tag": "MONDAY", "seconds": 3.4, "say": 1.3, "acting": [{"at": 0, "who": "bo", "feel": "annoyed", "look": "lantern"}, {"at": 0, "who": "nan", "feel": "calm", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}], "camera": [{"at": 0, "x": 870, "y": 560, "tall": 1240}, {"at": 1.6, "x": 930, "y": 560, "tall": 880}], "sounds": [{"at": 0.1, "play": "crickets", "loud": 0.35}]},
+    {"part": "Her excuse", "hint": "Oh. I forgot.", "who": "nan", "seconds": 2.2, "say": 0.5, "acting": [{"at": 0, "who": "nan", "feel": "uhoh", "look": "left", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}, {"at": 1.2, "who": "nan", "feel": "calm", "look": "down", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}], "camera": [{"at": 0, "place": "room", "x": 3500, "y": 560, "tall": 820}]},
+    {"seconds": 1.8, "acting": [{"at": 0, "who": "bo", "feel": "deadpan", "look": "switch", "right": [1086, 655]}], "moves": {"lantern": [{"at": 0.75, "do": "off"}], "switch": [{"at": 0.75, "do": "off"}]}, "camera": [{"at": 0, "x": 1110, "y": 560, "tall": 470, "push": 0.03}], "sounds": [{"at": 0.7, "play": "click", "loud": 0.9}]},
+    {"part": "Tuesday: again, but shorter", "hint": "Nan. The light.", "who": "bo", "tag": "TUESDAY", "seconds": 2.6, "say": 1.0, "acting": [{"at": 0, "who": "bo", "feel": "annoyed", "look": "lantern", "x": 850, "hands": "hips"}], "moves": {"lantern": [{"at": 0, "do": "on"}], "switch": [{"at": 0, "do": "on"}]}, "camera": [{"at": 0, "x": 870, "y": 560, "tall": 1240}], "sounds": [{"at": 0.1, "play": "crickets", "loud": 0.3}]},
+    {"part": "The same excuse", "hint": "I forgot.", "who": "nan", "seconds": 1.8, "say": 0.4, "acting": [{"at": 0, "who": "nan", "feel": "smug", "look": "left", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}], "camera": [{"at": 0, "place": "room", "on": "nan", "see": "face"}]},
+    {"seconds": 1.6, "acting": [{"at": 0, "who": "bo", "feel": "deadpan", "look": "switch", "right": [1086, 655]}], "moves": {"lantern": [{"at": 0.65, "do": "off"}], "switch": [{"at": 0.65, "do": "off"}]}, "camera": [{"at": 0, "x": 1110, "y": 560, "tall": 470, "push": 0.03}], "sounds": [{"at": 0.6, "play": "click", "loud": 0.9}]},
+    {"part": "Wednesday: too tired to argue", "hint": "It's one in the morning, Nan.", "who": "bo", "tag": "WEDNESDAY", "seconds": 2.8, "say": 0.9, "acting": [{"at": 0, "who": "bo", "feel": "sleepy", "look": "lantern", "x": 850}], "moves": {"lantern": [{"at": 0, "do": "on"}], "switch": [{"at": 0, "do": "on"}]}, "camera": [{"at": 0, "x": 930, "y": 560, "tall": 880}], "sounds": [{"at": 0.1, "play": "crickets", "loud": 0.3}]},
+    {"seconds": 3.4, "tag": "THURSDAY", "acting": [{"at": 0, "who": "bo", "feel": "calm", "look": "lantern", "x": 850}, {"at": 1.3, "who": "bo", "feel": "confused", "look": "left"}], "moves": {"lantern": [{"at": 0, "do": "on"}]}, "camera": [{"at": 0, "x": 870, "y": 560, "tall": 1240}, {"at": 1.4, "on": "bo", "see": "face"}], "effects": [{"at": 1.6, "do": "question", "on": "bo"}], "sounds": [{"at": 0.1, "play": "crickets", "loud": 0.3}]},
+    {"seconds": 2.4, "acting": [{"at": 0, "who": "nan", "feel": "worried", "look": "pane", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}], "camera": [{"at": 0, "place": "room", "x": 3380, "y": 560, "tall": 1000}], "sounds": [{"at": 0.2, "play": "heart", "loud": 0.45}]},
+    {"seconds": 1.7, "acting": [{"at": 0, "who": "bo", "feel": "careful", "look": "switch", "right": [1086, 655], "how": "slow"}], "moves": {"lantern": [{"at": 1.1, "do": "off"}], "switch": [{"at": 1.1, "do": "off"}]}, "camera": [{"at": 0, "x": 965, "y": 560, "tall": 800}], "sounds": [{"at": 1.05, "play": "click", "loud": 1}]},
+    {"part": "What she says to herself", "hint": "There he is.", "who": "nan", "seconds": 3.4, "say": 0.7, "acting": [{"at": 0, "who": "nan", "feel": "relief", "look": "pane", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}, "how": "slow"}, {"at": 1.8, "who": "nan", "feel": "tender", "look": "down", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62, "lid": 1}, "how": "slow"}], "moves": {"pane": [{"at": 0, "do": "off"}]}, "camera": [{"at": 0, "place": "room", "x": 3380, "y": 560, "tall": 1000, "push": 0.02}, {"at": 1.7, "place": "room", "on": "nan", "see": "face", "push": 0.08}], "sounds": [{"at": 0.3, "play": "chime", "loud": 0.35}]},
+    {"seconds": 3.0, "acting": [{"at": 0, "who": "bo", "feel": "uhoh", "look": "left"}, {"at": 1.3, "who": "bo", "feel": "tender", "look": "left", "how": "slow"}], "camera": [{"at": 0, "on": "bo", "see": "face", "push": 0.1}], "sounds": [{"at": 1.4, "play": "chime", "loud": 0.3}]},
+    {"part": "What he says now", "hint": "You never forgot.", "who": "bo", "seconds": 2.3, "say": 0.6, "acting": [{"at": 0, "who": "bo", "feel": "tender", "look": "nan", "x": 3215}], "camera": [{"at": 0, "place": "room", "x": 3370, "y": 580, "tall": 950}]},
+    {"part": "Her answer", "hint": "Goodnight, love.", "who": "nan", "seconds": 2.4, "say": 0.4, "acting": [{"at": 0, "who": "nan", "feel": "tender", "look": "bo", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}}, {"at": 1.3, "who": "nan", "feel": "tender", "look": "ahead", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62, "lid": 1}}], "camera": []},
+    {"part": "Friday: how it is from now on", "hint": "I'm home.", "who": "bo", "tag": "FRIDAY", "seconds": 3.9, "say": 1.1, "acting": [{"at": 0, "who": "bo", "feel": "happy", "look": "lantern", "x": 850}, {"at": 2.1, "who": "bo", "feel": "tender", "look": "switch", "right": [1086, 655]}], "moves": {"lantern": [{"at": 0, "do": "on"}, {"at": 2.8, "do": "off"}], "switch": [{"at": 2.8, "do": "off"}]}, "camera": [{"at": 0, "x": 870, "y": 560, "tall": 1240, "push": 0.08}], "sounds": [{"at": 0.1, "play": "crickets", "loud": 0.35}, {"at": 2.75, "play": "click", "loud": 0.9}]}
+  ]
+}

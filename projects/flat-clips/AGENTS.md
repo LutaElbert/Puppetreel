@@ -9,7 +9,7 @@ Run them from this folder.
 
 | Command | Does |
 |---|---|
-| `node _tools/clip.mjs new <name>` | starts a clip that already works. Add `paper` for the paper style |
+| `node _tools/clip.mjs new <name>` | starts a clip that already works. Add `paper` for the paper style, or the name of a template in `_templates/stories`, such as `small-disaster` |
 | `node _tools/clip.mjs voices clips/<name>` | records new and changed lines with the free voices |
 | `node _tools/clip.mjs check clips/<name>` | finds mistakes, and says where it doesn't move enough |
 | `node _tools/clip.mjs look clips/<name> 1,2.5` | pictures of those seconds in `look.jpg`. No times: one for every pose |

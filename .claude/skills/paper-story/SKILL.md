@@ -32,7 +32,7 @@ Write the shots as a short list: the day, who we see, what they think, what they
 Show the person the list and ask if the story is right. **Wait for the answer.** If they already said to go on without asking, go on.
 
 ## 3. Build it
-1. `node _tools/clip.mjs new <name> paper` starts a paper clip with two places, night and a light.
+1. `node _tools/clip.mjs new <name> paper` starts a paper clip with two places, night and a light. If the story is a habit at home that turns out to be love, use `new <name> the-other-side` instead: it starts from `_templates/stories/the-other-side.json`, a whole story with its acting. Change more than the words, so it becomes a story of its own.
 2. Write `clip.json`. Every acting row gets its thought in `"thought"`.
 3. `node _tools/clip.mjs voices clips/<name>`, then move the poses to fit when each line really ends.
 4. `node _tools/clip.mjs check clips/<name>`. Fix everything under "fail". Think about each "look at".

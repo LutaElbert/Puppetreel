@@ -68,7 +68,7 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 | Using your own sounds, pictures or video | Not built yet |
 
 ## Try it
-You need [Node.js](https://nodejs.org) 22 or newer, and Chrome. To export a video you also need [ffmpeg](https://ffmpeg.org), which is free: `brew install ffmpeg` on a Mac. This has only been tested on a Mac.
+You need [Node.js](https://nodejs.org) 22 or newer, and Chrome. To export a video you also need [ffmpeg](https://ffmpeg.org), which is free: `brew install ffmpeg` on a Mac. It is tested on a Mac, and by automatic checks on Linux without a graphics card, where making a video is much slower. Windows hasn't been tried.
 
 ```bash
 npm ci

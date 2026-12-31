@@ -57,4 +57,4 @@ A line without its recording is silent in the video, and the Export window says 
 - The studio loads nothing from the internet. Neither does making a video. Recording voices downloads the free voice the first time.
 
 ## Not tried yet
-Windows, Linux, older Macs and Intel graphics.
+Windows, Linux with a graphics card, older Macs and Intel graphics.

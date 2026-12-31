@@ -13,7 +13,8 @@ export function Studio({ project, name }) {
   const act = async (what, body, done) => { try { if (q.stuck) return setProblem(q.stuck); await q.empty(); const r = await api.act(project, name, what, body); take(r.view); setSay(r.done === false ? 'Nothing was undone. It was changed again since, and the newer change was kept.' : r.left ? `${done} ${plural(r.left, 'newer change')} to the same thing ${r.left === 1 ? 'was' : 'were'} kept.` : done); } catch (e) { e instanceof Offline ? setProblem(e.message) : setSay(e.message); } };
   useEffect(() => { if (!say) return; const c = setTimeout(() => setSay(''), 6000); return () => clearTimeout(c); }, [say]);
   // When the button you pressed is gone, the keyboard goes on from the heading of the list, not from the top of the page.
-  const rewind = async (...a) => { await act(...a); setTimeout(() => { if (document.activeElement === document.body) document.getElementById('changes')?.focus(); }, 60); };
+  const [rewound, setRewound] = useState(0), rewind = async (...a) => { await act(...a); setRewound((n) => n + 1); };
+  useLayoutEffect(() => { if (rewound && document.activeElement === document.body) document.getElementById('changes')?.focus(); }, [rewound]);
   // A new sound goes where the film is now. Removing one keeps the keyboard in the timeline.
   const add = () => { const id = 'x' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (v) => (v % 36).toString(36)).join(''), f = now.current.film; edit('sounds|' + id, 'add', { play: 'pop', at: Math.min(Math.round(time.current * 10) / 10, Math.floor((f.length - .1) * 10) / 10) }); setSel('sounds|' + id); sound.hear({ play: 'pop' }); };
   const remove = () => { edit(now.current.sel, 'remove', true); setSel(null); setSay('Removed. Undo brings it back.'); document.querySelector('.track .add')?.focus(); };

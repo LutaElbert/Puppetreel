@@ -59,7 +59,7 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 | Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
 | New films from the studio | Works. Write who says what, on a blank page or with a story shape that guides you, and get a first version with timing and camera |
 | Your AI making a whole film | Works in Claude Code, with a skill for each sample series. Open this folder and ask for one, like "make an In This Town film about pretending to be busy". It shows you the story first |
-| Flat 2D clips | Works in Claude Code, not in the studio yet. Short cartoons in ink or cut paper, with characters drawn in code: ask for "a flat clip about someone who can't open a jar" |
+| Flat 2D clips | Works in Claude Code, not in the studio yet. Short cartoons in ink or cut paper, with characters drawn in code: ask for "a flat clip about someone who can't open a jar", or "a paper story about a grandfather who always buys too much bread" |
 | Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, sounds and length. Lines, feelings and shots can be added and removed |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |

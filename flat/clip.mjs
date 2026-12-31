@@ -1,5 +1,5 @@
 // The flat clip tool. Run it from projects/flat-clips:
-//   node _tools/clip.mjs new <name>              start a clip from the blank one
+//   node _tools/clip.mjs new <name> paper        start a clip from the blank one, in ink or paper
 //   node _tools/clip.mjs voices clips/<name>     record its lines with the free voices
 //   node _tools/clip.mjs check clips/<name>      find mistakes, and say where it doesn't move enough
 //   node _tools/clip.mjs look clips/<name> 1,2.5 pictures of those seconds in look.jpg (no times: around every change of pose)
@@ -9,7 +9,7 @@ import { readClip, check, said, CLIP, VOICES, HEARD } from './files.mjs'; import
 const HERE = path.dirname(fileURLToPath(import.meta.url)), PAGE = path.join(HERE, 'page.js'), TOOLS = path.join(HERE, '../projects/confession-stories/_tools');
 export async function run(ROOT, [cmd, arg, times]) {
   const die = (m) => { console.error(m); process.exit(1); }; if (!['new', 'voices', 'check', 'look', 'render'].includes(cmd) || !arg) die('Say what to do and which clip. The commands are at the top of flat/clip.mjs.');
-  if (cmd === 'new') { const d = path.join(ROOT, 'clips', arg); if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(arg)) die('Use small letters, numbers and dashes.'); if (fs.existsSync(d)) die(`clips/${arg} already exists.`); fs.cpSync(path.join(ROOT, '_templates/clip'), d, { recursive: true }); return console.log(`Made clips/${arg}. Write its ${CLIP} next.`); }
+  if (cmd === 'new') { const d = path.join(ROOT, 'clips', arg); if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(arg)) die('Use small letters, numbers and dashes.'); if (times && !['ink', 'paper'].includes(times)) die('The style is ink or paper.'); if (fs.existsSync(d)) die(`clips/${arg} already exists.`); fs.cpSync(path.join(ROOT, '_templates', times === 'paper' ? 'paper' : 'clip'), d, { recursive: true }); return console.log(`Made clips/${arg}. Write its ${CLIP} next.`); }
   const D = path.resolve(arg), name = path.basename(D), { clip: C, broken } = readClip(D); if (broken.length) die('fail:\n- ' + broken.join('\n- '));
   const own = path.join(TOOLS, 'local.mine.json'), L = { ...JSON.parse(fs.readFileSync(path.join(TOOLS, 'local.json'))), ...(fs.existsSync(own) && JSON.parse(fs.readFileSync(own))) };
   if (cmd === 'voices') { const cast = JSON.parse(fs.readFileSync(path.join(ROOT, '_shared/cast.json'))); let old = {}; try { old = JSON.parse(fs.readFileSync(path.join(D, HEARD))); } catch {} const todo = C.lines.filter((l) => l.mute); for (const l of todo) if (!Object.hasOwn(cast, l.who)) die(`${l.who} has no voice in _shared/cast.json.`); fs.mkdirSync(path.join(D, VOICES), { recursive: true });

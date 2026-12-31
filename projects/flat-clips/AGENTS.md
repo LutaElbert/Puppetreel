@@ -1,6 +1,6 @@
 # Flat clips
 
-Short 2D cartoons, 8 to 40 seconds, in one of two styles: ink or cut paper. The characters are drawn in code, so they always look the same, a new pose is free, and no picture AI is needed. One clip is one file: `clips/<name>/clip.json`. The skill `flat-clip` says how to make a good one. This page says what there is.
+Short 2D cartoons, 8 to 40 seconds, in one of two styles: ink or cut paper. The characters are drawn in code, so they always look the same, a new pose is free, and no picture AI is needed. One clip is one file: `clips/<name>/clip.json`. The skill `flat-clip` says how to make a good joke, and `paper-story` how to make a quiet story in paper. This page says what there is.
 
 Original stories only: no known characters, no real people, no copied joke. A flat clip can't be opened in the studio yet. Change the file, then run the tool.
 
@@ -9,7 +9,7 @@ Run them from this folder.
 
 | Command | Does |
 |---|---|
-| `node _tools/clip.mjs new <name>` | starts a clip that already works |
+| `node _tools/clip.mjs new <name>` | starts a clip that already works. Add `paper` for the paper style |
 | `node _tools/clip.mjs voices clips/<name>` | records new and changed lines with the free voices |
 | `node _tools/clip.mjs check clips/<name>` | finds mistakes, and says where it doesn't move enough |
 | `node _tools/clip.mjs look clips/<name> 1,2.5` | pictures of those seconds in `look.jpg`. No times: one for every pose |

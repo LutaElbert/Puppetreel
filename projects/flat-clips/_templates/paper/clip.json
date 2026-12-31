@@ -1,0 +1,49 @@
+{
+  "title": "New paper story",
+  "about": "He thinks she ___. Really, she ___.",
+  "length": 12,
+  "shape": "tall",
+  "style": "paper",
+  "place": "porch",
+  "night": true,
+  "people": {"bo": {"x": 850}, "nan": {"x": 3500}},
+  "lines": [],
+  "acting": [
+    {"at": 0, "who": "bo", "feel": "annoyed", "look": "lantern", "thought": "The habit, again."},
+    {"at": 2.4, "who": "bo", "feel": "deadpan", "look": "switch", "right": [1086, 655], "thought": "What he always does."},
+    {"at": 4.2, "who": "bo", "x": 850, "feel": "calm", "look": "lantern", "thought": "The next day."},
+    {"at": 5.6, "who": "bo", "feel": "confused", "look": "left", "thought": "What he sees at last."},
+    {"at": 9.4, "who": "bo", "feel": "tender", "look": "left", "how": "slow", "thought": "Now he understands."},
+    {"at": 0, "who": "nan", "feel": "calm", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}},
+    {"at": 7.2, "who": "nan", "feel": "worried", "look": "pane", "left": [3452, 738], "right": [3548, 738], "tune": {"crouch": 62}, "thought": "Her side of it."},
+    {"at": 8.2, "who": "nan", "feel": "relief", "look": "pane", "left": [3452, 738], "right": [3548, 738], "how": "slow", "tune": {"crouch": 62}, "thought": "Why she does it."}
+  ],
+  "things": [
+    {"id": "glass", "kind": "window", "x": 690, "y": 690, "layer": "back", "open": true},
+    {"id": "lantern", "kind": "lantern", "x": 1085, "y": 470, "layer": "back", "open": true, "moves": [{"at": 3, "do": "off"}, {"at": 4.2, "do": "on"}, {"at": 8, "do": "off"}]},
+    {"id": "switch", "kind": "switch", "x": 1108, "y": 690, "layer": "back", "open": true, "moves": [{"at": 3, "do": "off"}, {"at": 4.2, "do": "on"}, {"at": 8, "do": "off"}]},
+    {"id": "pane", "kind": "window", "x": 3190, "y": 600, "layer": "back", "open": true, "moves": [{"at": 8, "do": "off"}]},
+    {"id": "reading", "kind": "lamp", "x": 3730, "layer": "back", "open": true},
+    {"id": "chair", "kind": "armchair", "x": 3500, "layer": "back"},
+    {"id": "lap", "kind": "blanket", "x": 3500}
+  ],
+  "effects": [],
+  "tags": [
+    {"at": 0.3, "text": "MONDAY"},
+    {"at": 4.3, "text": "TUESDAY"}
+  ],
+  "camera": [
+    {"at": 0, "x": 870, "y": 560, "tall": 1240},
+    {"at": 2.4, "x": 1110, "y": 560, "tall": 470, "push": 0.03},
+    {"at": 4.2, "x": 870, "y": 560, "tall": 1240},
+    {"at": 5.6, "on": "bo", "see": "face"},
+    {"at": 6.8, "place": "room", "x": 3380, "y": 560, "tall": 1000},
+    {"at": 9.2, "on": "bo", "see": "face", "push": 0.1}
+  ],
+  "sounds": [
+    {"at": 0.1, "play": "crickets", "loud": 0.35},
+    {"at": 2.95, "play": "click", "loud": 0.9},
+    {"at": 4.3, "play": "crickets", "loud": 0.3},
+    {"at": 7.95, "play": "click", "loud": 0.9}
+  ]
+}

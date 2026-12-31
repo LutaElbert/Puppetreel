@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node studio/start.mjs",
     "test": "node --test studio/test/*.test.mjs",
-    "test:browser": "node --test studio/test/browser/studio.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 studio/test/browser/studio.test.mjs studio/test/browser/moments.test.mjs",
     "test:export": "node --test studio/test/browser/export.test.mjs"
   },
   "dependencies": {

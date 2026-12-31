@@ -11,7 +11,7 @@ export const MOODS = {
   fine: M(.16, .05, 1.25, 0, 1.45, -.12, 0, -.04) }; // a smile that nobody believes
 export const LOOKS = ['other', 'phone', 'down', 'away', 'window', 'camera', 'sky'], HANDS = ['rest', 'heart', 'table', 'cover', 'phone', 'slam', 'hold', 'umbrella', 'wave'];
 
-export function makeStage(canvas, { phone: words = ['Dad', 'Voicemail  0:14'], place } = {}) {
+export function makeStage(canvas, { phone: words = ['Dad', 'Voicemail  0:14'], place, signs } = {}) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#161616'); scene.fog = new THREE.Fog('#161616', 14, 30);
   const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
@@ -72,7 +72,7 @@ export function makeStage(canvas, { phone: words = ['Dad', 'Voicemail  0:14'], p
   };
   const actors = { mara: puppet('mara', { skin: '#e0a078', coat: '#e2a63b', trim: '#b9412f', hair: '#4a2219', nose: '#cf7458' }), leo: puppet('leo', { skin: '#c98a63', coat: '#3f7480', trim: '#e9dfd2', hair: '#2a2024', nose: '#b5634a' }) };
 
-  const town = place === 'town' ? makeTown({ THREE, scene, mat, mesh, box, tex, puppet, fill }) : null, all = { ...actors, ...town?.crowd }; if (town) { [['mara', '#d9654c'], ['leo', '#f0b429']].forEach(([id, c]) => actors[id].add(actors[id].brolly = town.brolly(c))); }
+  const town = place === 'town' ? makeTown({ THREE, scene, mat, mesh, box, tex, puppet, fill, signs }) : null, all = { ...actors, ...town?.crowd }; if (town) { [['mara', '#d9654c'], ['leo', '#f0b429']].forEach(([id, c]) => actors[id].add(actors[id].brolly = town.brolly(c))); }
   // Where someone stands. In the town a feeling can also move them: "x" and "z" in acting.json.
   const spot = (S, id, t) => { let a; for (const x of (town && S.acts) || []) if (x.who === id && x.x !== undefined && x.at <= t + 1e-3 && (!a || x.at >= a.at)) a = x; return a ? { on: S.actors[id].on, x: a.x, z: a.z ?? S.actors[id].z, at: a.at } : S.actors[id]; };
 

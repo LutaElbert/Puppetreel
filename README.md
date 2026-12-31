@@ -10,7 +10,7 @@ Home shows every film, and what each one needs next:
 
 ![The Home page: three film cards with a face from each film, how many steps are done, and the next step](docs/images/home.png)
 
-> **Status: early.** The studio runs on your own computer: you can watch three sample films, change them by hand, and export them as videos. Your AI can't run it yet, and there is no app to install.
+> **Status: early.** The studio runs on your own computer: you can watch three sample films, change them by hand, and export them as videos. Your AI can make a film from the project folder, but it can't run the studio yet, and there is no app to install.
 
 ## Contents
 - [Why](#why)
@@ -57,14 +57,15 @@ Puppetreel is for short 3D videos with characters, especially ones you make ofte
 |---|---|
 | Studio on your own computer: Home, Project, Watch and Edit | Works, with the real sample films and their voices |
 | Finding your way: recent films, search by title or spoken line, and what each film needs next | Works |
-| New films from the studio | Works. Write who says what, and get a first version with timing and camera |
+| New films from the studio | Works. Write who says what, on a blank page or with a story shape that guides you, and get a first version with timing and camera |
+| Your AI making a whole film | Works in Claude Code, with a skill for each sample series. Open this folder and ask for one, like "make an In This Town film about pretending to be busy". It shows you the story first |
 | Changing a film by hand | Works. Words, timing, feelings, camera, where people stand, rain, sounds and length. Lines, feelings and shots can be added and removed |
 | Saving, undo and history | Works. Every change is saved to the project folder and is still there after a restart |
 | 3D stage, characters, feelings, cameras | Works, with two places: a kitchen, and a street with weather |
 | Transitions, sound effects, weather and music | Works. All made in code, so there is nothing to license |
 | Sample films, *The Voicemail*, *The Empty Chair* and *I'm Fine* | Their project files are here; the finished videos are not |
 | Video export from the studio | Works. A tall MP4, 1080 by 1920. Needs ffmpeg |
-| Your AI running the studio | Not built yet |
+| Your AI running the studio itself | Not built yet |
 | Recording voices from the studio | Not built yet. A new line is silent, and its words still show |
 | Using your own sounds, pictures or video | Not built yet |
 
@@ -110,14 +111,17 @@ Making videos needs only Chrome and ffmpeg. Recording new voices also needs a Py
 | [`studio/`](studio) | The studio that `npm start` opens, and its tests |
 | [`projects/confession-stories/`](projects/confession-stories) | A sample series, made of plain files an AI can read |
 | [`projects/in-this-town/`](projects/in-this-town) | A second series, in a town with weather |
+| [`.claude/skills/`](.claude/skills) | A guide for each series, so Claude Code can make a whole film |
 | [`docs/`](docs) | How it works, and the design rules |
 
-Start with [how it works](docs/how-it-works.md). To let an AI work on a film today, open a series folder with it: `AGENTS.md` tells it what to do.
+Start with [how it works](docs/how-it-works.md). To let an AI make a film today, open this folder in Claude Code and ask for one. With another AI, open a series folder: `AGENTS.md` tells it what to do.
+
+To add your own story shape, put a small file next to [this one](projects/in-this-town/_templates/stories/one-strange-rule.json). The New film window and the skills both read it.
 
 ## What's next
 1. Use your own sounds.
 2. Let your own AI run the studio, through MCP.
-3. New films and voices from inside the studio.
+3. Record voices from inside the studio.
 
 ## Questions
 

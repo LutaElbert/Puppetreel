@@ -8,7 +8,7 @@ window.openFilm = async (film, W, font) => {
   document.body.style.margin = 0;
   const H = W * 16 / 9, F = 30, canvas = document.body.appendChild(document.createElement('canvas')), out = document.createElement('canvas');
   canvas.style.cssText = `display:block;width:${W}px`; out.width = W; out.height = H;
-  const stage = makeStage(canvas, { phone: film.phone, place: film.place }), g = out.getContext('2d');
+  const stage = makeStage(canvas, { phone: film.phone, place: film.place, signs: film.signs }), g = out.getContext('2d');
   stage.resize(W, H);
   const ui = (t) => ({ view: 'camera', fit: 1, playing: true, time: t + 20 });
 

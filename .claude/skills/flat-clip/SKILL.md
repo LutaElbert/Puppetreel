@@ -1,6 +1,6 @@
 ---
 name: flat-clip
-description: Makes a short flat 2D cartoon clip with Puppetreel, 8 to 20 seconds long, from a one-sentence idea to a finished video with voices and sound. Thick outlines, big faces, one joke or one small turn, played by characters drawn in code, so no picture AI is needed and nothing costs money. Use when someone wants a 2D animation, a flat cartoon, a funny animated clip, a storytime-style moment, or a clip with Bo, Kit, Nan or Tim. Not for the 3D series; use confession-story or in-this-town for those.
+description: Makes a short flat 2D cartoon clip with Puppetreel, 8 to 20 seconds long, from a one-sentence idea to a finished video with voices and sound. Bold ink outlines, one joke or one small turn, played by characters drawn in code, so no picture AI is needed and nothing costs money. Use when someone wants a 2D animation, a flat cartoon, a funny animated clip, a storytime-style moment, or a clip with Bo, Kit, Nan or Tim. Not for the 3D series; use confession-story or in-this-town for those. For a quiet or touching story in a paper cutout look, use paper-story.
 ---
 
 # Make a flat clip
@@ -11,6 +11,8 @@ A clip works because of its **acting**. The usual failure is a slide show: right
 
 ## 1. The idea
 One person wants one small thing. Something gets in the way. The end must be **seen**, not only said. If the person gave no idea, offer three, one sentence each. The story must be your own: no known characters, no real people, no copied joke.
+
+If the idea is quiet or touching and not a joke, use the skill `paper-story`.
 
 Good clips are small. Holding a balloon is enough. Two people are plenty.
 

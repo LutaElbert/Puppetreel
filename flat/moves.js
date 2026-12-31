@@ -13,7 +13,8 @@ export function moved(s, how = 'normal', big = 1) { const d = SPEED[how], back =
 const rowsOf = (C, who) => (C.acting ?? []).filter((a) => a.who === who).sort((a, b) => a.at - b.at);
 // Walking. Each row with "to" goes there from wherever they were, and stops by itself.
 const trip = (from, a, t) => { const how = a.pace ?? 'walk', far = abs(a.to - from), v = PACE[how], r = .22, time = far / v + r, u = min(time, max(0, t - a.at)), k = far < 1 ? 1 : u < r ? u * u / (2 * r) / (time - r) : u > time - r ? 1 - (time - u) ** 2 / (2 * r) / (time - r) : (u - r / 2) / (time - r); return { x: from + (a.to - from) * k, gone: far * k, far, go: far < 1 ? 0 : max(0, min(1, (t - a.at) / r, (a.at + time - t) / r)), way: sign(a.to - from), end: a.at + (far < 1 ? 0 : time), how }; };
-export function placeOf(C, who, t) { const go = rowsOf(C, who).filter((a) => a.to !== undefined && a.at <= t + 1e-6); let at = { x: C.people[who].x, go: 0, gone: 0, way: 0, end: 0 }; go.forEach((a, i) => { at = trip(at.x, a, Math.min(t, go[i + 1]?.at ?? t)); }); return at; }
+// A row with "x" puts them there at once, already in the new pose, for a cut to another place.
+export function placeOf(C, who, t) { const go = rowsOf(C, who).filter((a) => (a.to !== undefined || a.x !== undefined) && a.at <= t + 1e-6), still = { go: 0, gone: 0, way: 0, end: 0 }; let at = { x: C.people[who].x, ...still }; go.forEach((a, i) => { if (a.x !== undefined) at = { x: a.x, ...still }; if (a.to !== undefined) at = trip(at.x, a, Math.min(t, go[i + 1]?.at ?? t)); }); return at; }
 
 // About where a hand is, for somebody who looks at what they hold. The exact place would depend on itself.
 const near = (C, who, side, t) => ({ x: placeOf(C, who, t).x + (side === 'left' ? -80 : 80), y: FLOOR - 300 * sizeOf(C, who), turn: 0 });
@@ -36,7 +37,7 @@ function blend(C, who, t) {
   const rows = rowsOf(C, who).filter((a) => a.at <= t + 1e-6), list = rows.length ? rows : [START]; let now = null, last = null, open = false, point = 0, low = true;
   // Only the last few can still be moving.
   list.slice(-4).forEach((a, i) => {
-    const w = want(C, who, a, t), s = t - a.at, how = a.how ?? 'normal'; if (i === 0 || !now) now = { ...w.out }; else {
+    const w = want(C, who, a, t), s = t - a.at, how = a.how ?? 'normal'; if (i === 0 || !now || a.x !== undefined) now = { ...w.out }; else {
       const from = now; now = {}; const body = moved(s, how), late = moved(s - .05, how), face = ease((s - .02) / (SPEED[how] * .6)), eyes = ease(s / .1), head = moved(s - .03, how, .7);
       for (const k in w.out) { const q = k === 'px' || k === 'py' ? eyes : FACE.includes(k) || k === 'stick' || k === 'wave' ? face : k === 'turn' ? ease((s - .06) / (SPEED[how] + .06)) : k === 'hx' || k === 'hy' || k === 'tilt' ? head : /^[lr][xy]$/.test(k) ? late : body; now[k] = from[k] + (w.out[k] - from[k]) * q; }
       // Hands travel on a curve, not on a ruler.
@@ -44,7 +45,7 @@ function blend(C, who, t) {
       // A big change dips the knees first.
       const much = min(1, (abs(w.out.hy - from.hy) + abs(w.out.ly - from.ly) / 6 + abs(w.out.ry - from.ry) / 6) / 60); now.crouch += 16 * much * (how === 'slow' ? .5 : 1) * sin(PI * max(0, min(1, s / .3)));
     }
-    if (s > .12 || i === 0) { open = w.open; point = w.point; } low = w.low && s > .3; last = a;
+    if (s > .12 || i === 0 || a.x !== undefined) { open = w.open; point = w.point; } low = w.low && s > .3; last = a;
   });
   return { now, last, open, point, low, held: t - last.at };
 }
@@ -59,7 +60,7 @@ export function person(C, who, t) {
   const S = { ...P, who, x: walk.x, y: 0, size, open, point, low, held, feel: last.feel ?? 'calm', feet: [[-34, 0, 0], [34, 0, 0]], stride: 0 };
   // Alive while still: breath, blinks, and eyes that wander a little during a long hold.
   const b = sin(T * 1.7 + ph); S.hy += b * 2.2; S.sh += b * 1.6; S.ly += b * .8; S.ry += b * .8;
-  const turnBlink = rowsOf(C, who).some((a) => T - a.at > .02 && T - a.at < .16 && a.look !== undefined && a.how !== 'quick' && a.feel !== 'shock'), n = floor((T + ph) / 2.9), k = (T + ph) - n * 2.9 - hash(n + ph) * 1.6; if (S.feel !== 'shock' && ((k > 0 && k < .16) || turnBlink)) S.lid = max(S.lid, turnBlink || (k > .04 && k < .12) ? 1 : .6);
+  const turnBlink = rowsOf(C, who).some((a) => T - a.at > .02 && T - a.at < .16 && a.look !== undefined && a.x === undefined && a.how !== 'quick' && a.feel !== 'shock'), n = floor((T + ph) / 2.9), k = (T + ph) - n * 2.9 - hash(n + ph) * 1.6; if (S.feel !== 'shock' && ((k > 0 && k < .16) || turnBlink)) S.lid = max(S.lid, turnBlink || (k > .04 && k < .12) ? 1 : .6);
   if (held > 1.1 && last.feel !== 'deadpan') { const j = floor(T / .85); S.px += (hash(j + ph) - .5) * 7; S.py += (hash(j * 3 + ph) - .5) * 4; }
   if (S.wave > .01) S.rx += sin(T * 13) * 22 * S.wave; if (['sneezy', 'strain'].includes(S.feel)) { S.hx += sin(T * 47) * 3; S.sh += sin(T * 39) * 3; } if (S.feel === 'crying') S.sh += abs(sin(T * 7)) * -8; if (S.feel === 'laugh') { S.hy += sin(T * 16) * 7; S.sh += sin(T * 16) * 6; }
   if (walk.go > 0) { const run = walk.how === 'run', L = (run ? 190 : walk.how === 'stroll' ? 92 : 122) * size, c = walk.gone / (2 * L), g = walk.go; S.turn = S.turn * (1 - g) + walk.way * .85 * g; S.lean = S.lean * (1 - g * .5) + (run ? 13 : 4) * walk.way * g * (S.turn < 0 ? 1 : 1); S.leanDir = 1;

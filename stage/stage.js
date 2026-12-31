@@ -121,7 +121,7 @@ export function makeStage(canvas, { phone: words = ['Dad', 'Voicemail  0:14'], p
     if (!ui.dry) r.render(scene, through ? film : god);
   }
   // Settle four seconds earlier, then act it forward without drawing. The slowest movement (tears) is over 99% settled by then.
-  function seek(S, t, ui) { const n = min(120, Math.round(t * 30)), at = k => max(0, t - k / 30), step = (k, dt, dry) => draw(S, at(k), dt, { ...ui, still: true, dry, time: at(k) + 20 }); shotKey = 'jump'; lastF = Math.round(t * 30); for (let i = 0; i < 3; i++) step(n, 9, true); for (let k = n - 1; k > 0; k--) step(k, 1 / 30, true); step(0, 1 / 30, false); }
+  function seek(S, t, ui) { const f = Math.round(t * 30), n = min(120, f), whole = abs(t * 30 - f) < 1e-6, at = k => max(0, whole ? (f - k) / 30 : t - k / 30), /* the same sums as play(), or an event can start one picture early */ step = (k, dt, dry) => draw(S, at(k), dt, { ...ui, still: true, dry, time: at(k) + 20 }); shotKey = 'jump'; lastF = Math.round(t * 30); for (let i = 0; i < 3; i++) step(n, 9, true); for (let k = n - 1; k > 0; k--) step(k, 1 / 30, true); step(0, 1 / 30, false); }
   // Playing moves in the film's own steps, 30 a second, so a slow computer skips pictures but never changes the acting.
   let lastF; function play(S, t, ui) { const f = Math.floor(t * 30 + 1e-6), g = f - lastF; if (!(g >= 0 && g <= 30)) return seek(S, f / 30, ui); for (let k = lastF + 1; k <= f; k++) draw(S, k / 30, 1 / 30, { ...ui, playing: true, dry: k < f, time: k / 30 + 20 }); lastF = f; }
   const ray = new THREE.Raycaster(), cam = ui => ui.view === 'camera' ? film : god, nd = (x, y) => new THREE.Vector2(x / W * 2 - 1, 1 - y / H * 2);

@@ -90,11 +90,12 @@ The studio opens at `http://localhost:4311`, or the next free number. After `npm
 npm test
 npm run test:browser
 npm run test:export
+npm run test:flat
 ```
 
 - `npm test` checks the files, saving, undo and safety. It also kills the program 500 times in the middle of a save. About 20 seconds on an M-series Mac.
 - `npm run test:browser` uses the studio in Chrome like a person would. If Chrome is somewhere else, set `CHROME` to its path.
-- `npm run test:export` makes real, short videos. It needs ffmpeg; set `FFMPEG` if it is somewhere unusual.
+- `npm run test:export` and `npm run test:flat` make real, short videos. They need ffmpeg; set `FFMPEG` if it's somewhere unusual.
 
 To check a sample film's files:
 

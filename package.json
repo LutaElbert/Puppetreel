@@ -12,7 +12,8 @@
     "start": "node studio/start.mjs",
     "test": "node --test studio/test/*.test.mjs",
     "test:browser": "node --test studio/test/browser/studio.test.mjs",
-    "test:export": "node --test studio/test/browser/export.test.mjs"
+    "test:export": "node --test studio/test/browser/export.test.mjs",
+    "test:flat": "node --test studio/test/browser/flat.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

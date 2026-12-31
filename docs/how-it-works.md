@@ -11,9 +11,10 @@
 | Hand edits | `studio/hand.mjs` | The list of things a person can change. The page and the server share it |
 | Sound | `studio/mix.mjs` | Every effect, the weather and the music, made in code. The studio and the video share it |
 | Server | `studio/server.mjs` | Shows the page, reads films, takes changes. Only for this computer |
+| Video | `studio/video.mjs` | Draws every picture in a Chrome nobody sees, mixes the sound, and joins them with ffmpeg. The studio and the film tool share it |
 | Next steps | `studio/progress.mjs` | Works out from the files what a film still needs |
 | Screens | `studio/web/` | Home, Project, Watch and Edit |
-| Film tool | `projects/confession-stories/_tools/` | Records voices, checks a film, makes pictures and the video |
+| Film tool | `projects/confession-stories/_tools/` | Records voices, checks a film, and makes pictures and the video from the command line |
 
 ## A film's files
 
@@ -40,11 +41,20 @@ One gap is left. Another program that writes the same file in the same few milli
 ## Jumping must match playing
 Movement carries over from one picture to the next, so jumping to a moment first plays the four seconds before it, without drawing. A test compares five moments of every sample film. The preview must never lie about the video.
 
+## How a video is made
+1. The studio starts a separate program, so it stays quick while the video is made. Only one video is made at a time.
+2. The film's files are read once. If you change the film after that, the video says it is out of date.
+3. Up to three hidden Chromes each draw a part, and the pictures go straight to ffmpeg, never to the disk.
+4. The sound is made by the same code the studio plays. The video tool adds a little echo to the voices and sets the loudness.
+5. `film.mp4` is swapped in at the very end. If it fails, or you press Stop, your last video is still there.
+
+A line without its recording is silent in the video, and the Export window says so first.
+
 ## Who can reach it
 - It listens on `127.0.0.1` only, and answers only to its own address.
 - A change must come from the studio's own page. Other websites can't read films or voices.
 - It never follows a path or shortcut out of the project folder.
-- The studio loads nothing from the internet. The film tool downloads the caption font from Google, and the free voice the first time you use it.
+- The studio loads nothing from the internet. Neither does making a video. Recording voices downloads the free voice the first time.
 
 ## Not tried yet
-Windows, Linux, older Macs and Intel graphics.
+Windows, Linux with a graphics card, older Macs and Intel graphics.

@@ -12,3 +12,6 @@ sound.wav
 
 # The studio's own save folder, in every project
 .studio/
+
+# A video that is still being made
+.film-*.mp4

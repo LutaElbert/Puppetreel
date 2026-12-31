@@ -29,7 +29,7 @@ Steps: [01_story](stages/01_story/CONTEXT.md), [02_voices](stages/02_voices/CONT
 - Nothing moves to the next step until this step's check passes. Write the result in `check.md` in that step's folder: first line `pass` or `fail: <why>`, then who checked.
 - An AI's `pass` lets the work go on. A film is finished only when a person has watched it with sound.
 - If a later step changes an earlier step's file, do that step's check again and update its `check.md`.
-- Run commands from this folder. Voices, pictures and video are made on this computer, free. The first run needs the internet to fetch the voice and the caption font.
+- Run commands from this folder. Voices, pictures and video are made on this computer, free. The first voice you record needs the internet, to fetch the voice.
 - Every line, feeling and shot has an ID, such as `[l3]` or `"id":"s4"`. Never change, reuse or invent one. Leave it out on anything new, and run `ids` to add it.
 - The words are only in `story.md`. Never copy them into another file.
 - Read only what a step lists.

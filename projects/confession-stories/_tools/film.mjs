@@ -6,10 +6,10 @@
 //   node _tools/film.mjs look films/<name> 3.2,8   pictures of those seconds, in one sheet (no times: the middle of every shot)
 //   node _tools/film.mjs mix films/<name>      make only the sound, as 05_check/sound.wav
 //   node _tools/film.mjs render films/<name>   make film.mp4
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync, execFileSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const T = path.dirname(fileURLToPath(import.meta.url)), ROOT = process.env.PUPPETREEL_PROJECT ?? path.dirname(T), own = T + '/local.mine.json', L = { ...JSON.parse(fs.readFileSync(T + '/local.json')), ...(fs.existsSync(own) && JSON.parse(fs.readFileSync(own))) }, // local.mine.json is for this computer only
    [cmd, arg, times] = process.argv.slice(2), die = m => { console.error(m); process.exit(1); };
-const { wav } = await import(pathToFileURL(path.resolve(T, '..', L.studio, 'mix.mjs')).href), { readFilm, readScript, fillIds, check, forStage, forMix, bedFor, said, STORY, LINES, MOUTHS, ACTING, CAMERA } = await import(pathToFileURL(path.resolve(T, '..', L.studio, 'files.mjs')).href);
+const load = (f) => import(pathToFileURL(path.resolve(T, '..', L.studio, f)).href), { readFilm, readScript, fillIds, check, said, STORY, LINES, MOUTHS, ACTING, CAMERA } = await load('files.mjs');
 if (!cmd || !arg) die('Say what to do and which film. The commands are at the top of _tools/film.mjs.');
 if (cmd === 'new') { const d = ROOT + '/films/' + arg; if (!/^[a-z0-9-]+$/.test(arg)) die('Use small letters, numbers and dashes.'); if (fs.existsSync(d)) die(d + ' already exists.'); fs.cpSync(ROOT + '/_templates/film', d, { recursive: true }); console.log('Made films/' + arg + '. Next: stages/01_story/CONTEXT.md'); process.exit(); }
 const D = path.resolve(arg), name = path.basename(D); if (!fs.existsSync(D + '/' + STORY)) die('No 01_story/story.md in ' + arg);
@@ -24,16 +24,19 @@ if (cmd === 'voices') { const cast = JSON.parse(fs.readFileSync(ROOT + '/_shared
   fs.writeFileSync(D + '/' + MOUTHS, JSON.stringify(Object.fromEntries(out.map(l => [l.id, env[l.id]])))); fs.writeFileSync(D + '/' + LINES, '[\n' + out.map(l => '  ' + JSON.stringify(l)).join(',\n') + '\n]\n'); out.forEach((l, i) => console.log(l.id, script[i].who, 'starts', l.at, 'lasts', l.d, got.has(l.id) ? '(recorded now)' : '', '|', script[i].text)); process.exit(); }
 const got = readFilm(D), { bad, hint } = got.broken.length ? { bad: got.broken, hint: [] } : check(got);
 console.log(bad.length ? 'fail:\n- ' + bad.join('\n- ') : `pass: ${got.film.lines.length} lines, ${got.film.acts.length} feelings, ${got.film.shots.length} shots, ${got.film.length} seconds`); hint.forEach(h => console.log('look at: ' + h)); if (bad.length) process.exit(1); if (cmd === 'check') process.exit();
-const FILM = { ...forStage(got), engine: '' }, cam = FILM, len = FILM.length;
-const page = async W => { const u = fs.mkdtempSync(os.tmpdir() + '/film-'), c = spawn(L.chrome, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + u, '--no-first-run', '--use-angle=metal', 'about:blank'], { stdio: 'ignore' }), nap = ms => new Promise(r => setTimeout(r, ms)); let port; for (let i = 0; i < 100 && !port; i++) { await nap(100); try { port = fs.readFileSync(u + '/DevToolsActivePort', 'utf8').split('\n')[0]; } catch {} } if (!port) die('Chrome did not start. Check "chrome" in _tools/local.json.');
-  const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'), ws = new WebSocket(tab.webSocketDebuggerUrl), wait = {}; let n = 0; await new Promise(r => (ws.onopen = r)); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { wait[m.id](m); delete wait[m.id]; } }; const send = (method, params = {}) => new Promise(r => { wait[++n] = r; ws.send(JSON.stringify({ id: n, method, params })); });
-  const run = async x => { const m = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (m.result?.exceptionDetails) die('The film page failed: ' + (m.result.exceptionDetails.exception?.description || m.result.exceptionDetails.text)); return m.result.result.value; }; await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.FILM=' + JSON.stringify({ ...FILM, W }) }); await send('Page.navigate', { url: pathToFileURL(T + '/page.html').href }); for (let i = 0; !(await run('window.ready')); i++) { if (i > 150) die('The film page did not start.'); await nap(100); }
-  return { run, close: () => new Promise(r => { c.on('exit', () => { fs.rmSync(u, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); r(); }); ws.close(); c.kill(); }) }; };
-const tmp = fs.mkdtempSync(os.tmpdir() + '/frames-'); if (cmd !== 'mix') FILM.engine = pathToFileURL(await (await import(pathToFileURL(path.resolve(T, '..', L.studio, '../stage/engine.mjs')).href)).engine(tmp + '/engine.js')).href; const put = (n, u) => fs.writeFileSync(`${tmp}/${String(n).padStart(4, '0')}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
-if (cmd === 'look') { const ts = times ? times.split(',').map(Number) : cam.shots.map((s, i) => ((cam.shots[i + 1]?.at ?? len) + s.at) / 2), g = await page(405); let i = 0, k = 0; for (const t of ts.sort((a, b) => a - b)) { const f = Math.round(t * 30); put(k++, await g.run(`(()=>{jump(${f}-1);return frame(${f},.9)})()`)); i = f; } await g.close(); const c = Math.min(5, ts.length); execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '1', '-i', tmp + '/%04d.jpg', '-vf', `scale=300:-2,tile=${c}x${Math.ceil(ts.length / c)}`, '-frames:v', '1', '-update', '1', D + '/05_check/look.jpg']); console.log('See films/' + name + '/05_check/look.jpg, left to right: ' + ts.map(t => t.toFixed(1)).join(', ')); }
-const mix = out => { const bed = bedFor(got, 48000); if (bed) fs.writeFileSync(tmp + '/bed.wav', wav(bed, 48000)); py('mix', { ...forMix(got), ...(bed && { bed: tmp + '/bed.wav' }), dir: D + '/02_voices', out }); };
-if (cmd === 'mix') { mix(D + '/05_check/sound.wav'); console.log('Made films/' + name + '/05_check/sound.wav'); }
-if (cmd === 'render') { const N = Math.round(len * 30), P = 3; mix(tmp + '/s.wav');
-  await Promise.all([...Array(P).keys()].map(async k => { const g = await page(1080), a = Math.round(N / P * k), z = Math.round(N / P * (k + 1)); await g.run(`jump(${a}-1)`); for (let i = a; i < z; i += 8) (await g.run(`(()=>{const r=[];for(let k=${i};k<${Math.min(z, i + 8)};k++)r.push(frame(k,.93));return r})()`)).forEach((u, j) => put(i + j, u)); await g.close(); }));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', '30', '-i', tmp + '/%04d.jpg', '-i', tmp + '/s.wav', '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', D + '/film.mp4']); console.log('Made films/' + name + '/film.mp4'); }
-fs.rmSync(tmp, { recursive: true, force: true });
+const { openPage, makeVideo, makeSound, filmFor, findTool, Plain } = await load('video.mjs');
+try {
+  const chrome = () => findTool('chrome', process.env.CHROME ?? L.chrome), ffmpeg = findTool('ffmpeg', process.env.FFMPEG ?? L.ffmpeg);
+  if (cmd === 'look') {
+    const film = filmFor(D, got), ts = (times ? times.split(',').map(Number) : film.shots.map((s, i) => ((film.shots[i + 1]?.at ?? film.length) + s.at) / 2)).sort((a, b) => a - b), page = await openPage({ film, width: 405, chrome: chrome() }), pics = [];
+    try { for (const t of ts) { const f = Math.round(t * 30); await page.jump(f - 1); pics.push(...await page.frames(f, f + 1, .9)); } } finally { await page.close(); }
+    const c = Math.min(5, ts.length); execFileSync(ffmpeg, ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', '1', '-i', '-', '-vf', `scale=300:-2,tile=${c}x${Math.ceil(ts.length / c)}`, '-frames:v', '1', '-update', '1', D + '/05_check/look.jpg'], { input: Buffer.concat(pics) });
+    console.log('See films/' + name + '/05_check/look.jpg, left to right: ' + ts.map((t) => t.toFixed(1)).join(', '));
+  }
+  if (cmd === 'mix') { await makeSound({ dir: D, film: filmFor(D, got), to: D + '/05_check/sound.wav', ffmpeg }); console.log('Made films/' + name + '/05_check/sound.wav'); }
+  if (cmd === 'render') {
+    const stop = new AbortController(); for (const s of ['SIGINT', 'SIGTERM']) process.once(s, () => stop.abort(new Plain('Stopped.')));
+    let said = -1; await makeVideo(D, { chrome: chrome(), ffmpeg, signal: stop.signal, tell: ({ done, total }) => { const p = Math.floor(done / total * 10) * 10; if (p > said) { said = p; console.log(p + '%'); } } });
+    console.log('Made films/' + name + '/film.mp4');
+  }
+} catch (e) { if (e instanceof Plain) die(e.message); throw e; }

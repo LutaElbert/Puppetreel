@@ -3,7 +3,7 @@
 //   02_voices/lines.json   when each line starts, and what was recorded for it (never the words)
 //   03_acting/acting.json  feelings;  04_camera/camera.json  shots, light, sounds and where people stand
 // Every line, feeling, shot and sound has an ID that stays with it for good.
-import fs from 'node:fs'; import path from 'node:path'; import { createHash, randomInt } from 'node:crypto'; import { SOUNDS, bed, heard } from './mix.mjs'; import { ENTERS } from '../stage/enter.js';
+import fs from 'node:fs'; import path from 'node:path'; import { createHash, randomInt } from 'node:crypto'; import { SOUNDS } from './mix.mjs'; import { ENTERS } from '../stage/enter.js';
 
 export const STORY = '01_story/story.md', LINES = '02_voices/lines.json', MOUTHS = '02_voices/env.json', ACTING = '03_acting/acting.json', CAMERA = '04_camera/camera.json';
 export const STEP_FILES = [STORY, LINES, ACTING, CAMERA]; // the files the studio writes
@@ -73,10 +73,6 @@ export function check({ film: F, voices }) { const bad = [], hint = [], len = F.
 // The film with its recordings joined in: what the stage draws. A line whose words changed is silent until it's recorded again.
 export function forStage({ film: F, voices }) { const lines = byTime(F.lines).map((l) => { const v = voices[l.id], fits = !!v?.d && v.said === said(l), words = l.text.split(' '); let k = 0; const caps = fits && v.captions?.reduce((n, c) => n + c[1], 0) === words.length && v.captions.map(([t, n]) => [t, words.slice(k, (k += n)).join(' ')]); return { ...l, d: fits ? v.d : Math.max(.8, Math.round(l.text.length * .6) / 10), env: fits ? v.env : null, ...(caps && { captions: caps }), ...(!fits && { mute: 1 }) }; });
   return { ...F, rain: !!F.set.rain, shots: byTime(F.shots), acts: byTime(F.acts), lines }; }
-// What the sound tool needs to mix the finished video. In the kitchen, the sound tool makes its own rain and piano, as it always did; added sounds and transitions go on top.
-export function forMix(got) { const F = got.film, { lines } = forStage(got), town = F.place === 'town'; return { lines: lines.map(({ env, ...l }) => l), length: F.length, rain: !!F.set.rain, ...(town && { place: F.place }), cuts: byTime(F.shots).map((s) => s.at), hits: F.acts.filter((a) => a.hands === 'slam').map((a) => a.at + .28), taps: F.acts.filter((a) => a.hands === 'phone').map((a) => a.at + .45) }; }
-// The sounds the video tool can't make itself, or null when it needs none.
-export function bedFor(got, rate) { const F = got.film, town = F.place === 'town'; return town || F.sounds?.length || F.shots.some((s) => s.enter) ? bed(heard(forStage(got)), rate, { only: !town }) : null; }
 
 // Gives an ID to everything that has none, and touches nothing else. Random, so a deleted ID never comes back on something new.
 export function fillIds(texts) { const used = new Set(), out = { ...texts }, make = (k) => { let id; do id = k + Array.from({ length: 5 }, () => '0123456789abcdefghjkmnpqrstvwxyz'[randomInt(32)]).join(''); while (used.has(id)); used.add(id); return id; }, added = [];
